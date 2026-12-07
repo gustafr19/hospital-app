@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DCE8FC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hospital Escola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>HOSPITAL ESCOLA — Liquid Glass Med OS</title>
+<style>
+  :root {
+    --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, sans-serif;
+    --glass-bg: rgba(255, 255, 255, 0.42);
+    --glass-bg-strong: rgba(255, 255, 255, 0.62);
+    --glass-sidebar: rgba(255, 255, 255, 0.50);
+    --glass-card-inner: rgba(255, 255, 255, 0.52);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --glass-blur: blur(22px) saturate(185%);
+    --text-primary: #0B1220;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --ios-blue: #007AFF;
+    --ios-blue-soft: rgba(0, 122, 255, 0.14);
+    --ios-green: #34C759;
+    --ios-green-soft: rgba(52, 199, 89, 0.16);
+    --ios-amber: #FF9500;
+    --ios-amber-soft: rgba(255, 149, 0, 0.17);
+    --ios-red: #FF3B30;
+    --ios-red-soft: rgba(255, 59, 48, 0.16);
+    --ios-purple: #5856D6;
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: var(--font-apple);
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+    background: #DCE8FC;
+    position: relative;
+  }
+
+  /* =========================================================
+     GPU-ACCELERATED AMBIENT LIQUID BACKGROUND (ZERO JANK)
+  ========================================================= */
+  .liquid-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(circle at 12% 18%, #BFDBFE 0%, transparent 48%),
+                radial-gradient(circle at 88% 15%, #C7D2FE 0%, transparent 50%),
+                radial-gradient(circle at 75% 85%, #A7F3D0 0%, transparent 48%),
+                radial-gradient(circle at 20% 85%, #FBCFE8 0%, transparent 45%),
+                linear-gradient(135deg, #E2ECFD 0%, #D8E6FB 100%);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    opacity: 0.72;
+    transform: translateZ(0);
+    will-change: transform;
+    animation: floatOrb 22s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 420px; height: 420px; background: #60A5FA; top: -80px; left: -60px; }
+  .orb-2 { width: 400px; height: 400px; background: #818CF8; bottom: -90px; right: 8%; animation-delay: -6s; }
+  .orb-3 { width: 320px; height: 320px; background: #34D399; top: 36%; left: 44%; animation-delay: -12s; }
+
+  @keyframes floatOrb {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(32px, -24px, 0) scale(1.06); }
+  }
+
+  /* =========================================================
+     1. ONBOARDING QUESTIONNAIRE OVERLAY
+  ========================================================= */
+  .onboarding-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(226, 236, 253, 0.52);
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.55s var(--ease-ios), transform 0.55s var(--ease-ios);
+    will-change: opacity, transform;
+  }
+  .onboarding-overlay.closing {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+  }
+  .onboarding-card {
+    width: min(780px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 28px;
+    padding: 30px 32px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .ob-header { text-align: center; margin-bottom: 20px; }
+  .ob-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 99px;
+    background: rgba(0, 122, 255, 0.12);
+    color: var(--ios-blue);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .ob-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .ob-sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+  .ob-steps-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
+  .ob-dot { width: 28px; height: 6px; border-radius: 99px; background: rgba(15, 23, 42, 0.12); transition: width 0.35s var(--ease-ios), background 0.35s ease; }
+  .ob-dot.active { width: 46px; background: var(--ios-blue); }
+
+  .pillar-rating-card {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    border-radius: 16px;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+  }
+  .pillar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 8px; }
+  .pillar-name { font-size: 14.5px; font-weight: 650; }
+  .pillar-status-tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  .scale-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .scale-node {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid rgba(15, 23, 42, 0.14);
+    background: rgba(255, 255, 255, 0.82);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.28s var(--ease-spring), background 0.2s ease;
+    user-select: none;
+  }
+  .scale-node:hover { transform: translateY(-2px) scale(1.07); border-color: var(--ios-blue); }
+  .scale-num { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+  .scale-morph { font-size: 17px; line-height: 1; display: none; }
+  .scale-node.active-pill { border-radius: 13px; background: linear-gradient(135deg, #FF3B30, #FF6B6B); border-color: #FF3B30; transform: scale(1.05); }
+  .scale-node.active-coat { border-radius: 14px; background: linear-gradient(135deg, #007AFF, #38BDF8); border-color: #007AFF; transform: scale(1.05); }
+  .scale-node.active-steth { border-radius: 14px; background: linear-gradient(135deg, #34C759, #10B981); border-color: #34C759; transform: scale(1.05); }
+  .scale-node.active-pill .scale-num, .scale-node.active-coat .scale-num, .scale-node.active-steth .scale-num { display: none; }
+  .scale-node.active-pill .scale-morph, .scale-node.active-coat .scale-morph, .scale-node.active-steth .scale-morph { display: block; }
+
+  /* =========================================================
+     2. ULTRA-FLUID iOS BOOT SEQUENCE OVERLAY
+  ========================================================= */
+  .ios-boot-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: radial-gradient(circle at 50% 42%, #0B1120 0%, #000000 72%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s var(--ease-ios), transform 0.85s var(--ease-ios);
+    will-change: opacity, transform;
+  }
+  .ios-boot-screen.active { opacity: 1; pointer-events: auto; }
+  .ios-boot-screen.unlocking { opacity: 0; transform: scale(1.08); pointer-events: none; }
+
+  .boot-stage-container {
+    width: 100%; max-width: 480px; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  }
+  .boot-emblem {
+    width: 80px; height: 80px; border-radius: 22px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05));
+    border: 1px solid rgba(255,255,255,0.34);
+    display: grid; place-items: center; font-size: 36px;
+    box-shadow: 0 0 50px rgba(0, 122, 255, 0.42);
+    transition: transform 0.75s var(--ease-ios);
+  }
+  .boot-emblem.ascend { transform: scale(0.86); }
+  .boot-flow-slot {
+    width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;
+    transition: opacity 0.45s var(--ease-ios), transform 0.45s var(--ease-ios), max-height 0.45s var(--ease-ios);
+  }
+  .boot-flow-slot.slot-visible { opacity: 1; transform: translateY(0); max-height: 150px; }
+  .boot-flow-slot.slot-collapsed { opacity: 0; transform: translateY(-6px); max-height: 0; overflow: hidden; pointer-events: none; }
+  .boot-flow-slot.slot-waiting { opacity: 0; transform: translateY(10px); max-height: 0; overflow: hidden; pointer-events: none; }
+  .boot-progress-track { width: 220px; height: 5px; background: rgba(255, 255, 255, 0.18); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+  .boot-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #FFFFFF, #93C5FD); border-radius: 99px; transition: width 0.65s var(--ease-ios); }
+  .boot-caption { font-size: 13px; color: rgba(255, 255, 255, 0.74); font-weight: 500; }
+  .boot-hello {
+    font-size: 38px; font-weight: 700; letter-spacing: -1px;
+    background: linear-gradient(120deg, #FFFFFF 20%, #93C5FD 60%, #6EE7B7 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .boot-sub-hello { font-size: 14px; color: rgba(255, 255, 255, 0.78); margin-top: 6px; }
+
+  /* =========================================================
+     3. MAIN 3-ZONE SHELL (OPTIMIZED COMPOSITING + EXPANDABLE RIGHT MONITOR)
+  ========================================================= */
+  .shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    height: 100vh;
+    padding: 12px;
+    gap: 12px;
+    opacity: 1;
+    transform: translateZ(0);
+    transition: opacity 0.75s var(--ease-ios);
+  }
+  .shell.boot-standby { opacity: 0; }
+
+  /* Zone 1: Left Sidebar (Ciclos -> Sistemas -> Matérias & Pilares) */
+  .badge-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--glass-sidebar);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow);
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    contain: layout style;
+    transition: width 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, margin 0.38s var(--ease-ios);
+  }
+  .shell.left-collapsed .badge-sidebar {
+    width: 0; padding-left: 0; padding-right: 0; opacity: 0; border-width: 0; margin-right: -12px; pointer-events: none;
+  }
+
+  /* Zone 2: Center Stage */
+  .center-stage {
+    flex: 1;
+    min-width: 0;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow);
+    overflow-y: auto;
+    padding: 20px 26px 50px;
+    contain: layout style;
+    transition: flex 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease;
+  }
+  .shell.right-expanded .center-stage {
+    flex: 0.42;
+    min-width: 340px;
+    padding: 18px 18px 40px;
+  }
+  .shell.right-full .center-stage {
+    display: none;
+  }
+
+  /* Zone 3: Right Monitor (Expandable Spaced Repetition Graph + Analytics) */
+  .vital-monitor {
+    width: 330px;
+    flex-shrink: 0;
+    background: var(--glass-sidebar);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--glass-shadow);
+    padding: 18px 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    contain: layout style;
+    transition: width 0.38s var(--ease-ios), flex 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, margin 0.38s var(--ease-ios);
+  }
+  .shell.right-collapsed .vital-monitor {
+    width: 0; padding-left: 0; padding-right: 0; opacity: 0; border-width: 0; margin-left: -12px; pointer-events: none;
+  }
+  .shell.right-expanded .vital-monitor {
+    width: auto;
+    flex: 1;
+    min-width: 480px;
+    padding: 22px 26px;
+  }
+  .shell.right-full .vital-monitor {
+    width: auto;
+    flex: 1;
+    padding: 24px 32px;
+  }
+
+  /* Smooth Tab Entrance */
+  .view-section { animation: tabFluidEnter 0.32s var(--ease-ios) both; }
+  @keyframes tabFluidEnter {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Sidebar Header & ID Card */
+  .hospital-logo { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; min-width: 265px; }
+  .hospital-brand { display: flex; align-items: center; gap: 10px; }
+  .logo-cross {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, #007AFF, #34C759);
+    border-radius: 10px; display: grid; place-items: center;
+    font-weight: 800; font-size: 18px; color: #fff;
+    box-shadow: 0 5px 14px rgba(0, 122, 255, 0.25);
+  }
+  .hospital-brand h1 { font-size: 13.5px; font-weight: 700; }
+  .hospital-brand span { font-size: 10px; color: var(--text-secondary); display: block; }
+
+  .apple-sidebar-btn {
+    width: 32px; height: 30px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--text-primary);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .apple-sidebar-btn:hover { background: rgba(255, 255, 255, 0.85); transform: scale(1.05); }
+  .apple-sidebar-btn svg { width: 18px; height: 18px; display: block; }
+
+  .id-card {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px; padding: 12px;
+    min-width: 265px;
+  }
+  .id-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .id-avatar {
+    width: 42px; height: 42px; border-radius: 13px;
+    background: linear-gradient(135deg, #007AFF, #5856D6);
+    display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .id-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .id-name { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+  .id-inst { font-size: 10.5px; color: var(--text-secondary); margin-top: 1px; }
+  .id-role {
+    display: inline-block; font-size: 9.5px; font-weight: 700; padding: 2px 7px;
+    border-radius: 99px; background: var(--ios-green-soft); color: #15803D; margin-top: 3px;
+  }
+  .id-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-secondary); margin-bottom: 4px; }
+  .xp-bar { height: 5px; background: rgba(15, 23, 42, 0.09); border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #007AFF, #34C759); width: 68%; border-radius: 99px; transition: width 0.4s var(--ease-ios); }
+  .id-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .btn-edit-badge {
+    background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer; flex: 1;
+  }
+  .btn-edit-badge:hover { background: #fff; }
+
+  /* =========================================================
+     HIERARCHICAL CURRICULUM TREE IN LEFT SIDEBAR
+  ========================================================= */
+  .nav-group-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.85px;
+    color: var(--text-muted); padding: 0 8px; margin-bottom: 4px; font-weight: 700; min-width: 265px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 3px; min-width: 265px; }
+  .nav-btn {
+    background: transparent; border: 1px solid transparent; color: var(--text-secondary);
+    padding: 8px 11px; border-radius: 12px; text-align: left; font-size: 13px; font-weight: 550;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: background 0.18s ease, color 0.18s ease;
+  }
+  .nav-btn:hover { background: rgba(255, 255, 255, 0.55); color: var(--text-primary); }
+  .nav-btn.active {
+    background: var(--ios-blue); color: #fff; font-weight: 600;
+    box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25);
+  }
+  .nav-left { display: flex; align-items: center; gap: 8px; }
+  .nav-pill {
+    font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+    background: rgba(0, 122, 255, 0.14); color: var(--ios-blue);
+  }
+  .nav-btn.active .nav-pill { background: rgba(255,255,255,0.28); color: #fff; }
+
+  /* Cycle Segmented Control */
+  .cycle-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    background: rgba(15, 23, 42, 0.06); padding: 3px; border-radius: 12px; min-width: 265px;
+  }
+  .cycle-tab-btn {
+    border: none; background: transparent; padding: 6px 4px; border-radius: 9px;
+    font-size: 11px; font-weight: 650; color: var(--text-secondary); cursor: pointer;
+    transition: all 0.2s ease; font-family: inherit;
+  }
+  .cycle-tab-btn.active {
+    background: #FFFFFF; color: var(--ios-blue); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Systems Accordion & Subjects Tree */
+  .systems-tree { display: flex; flex-direction: column; gap: 6px; min-width: 265px; }
+  .system-block {
+    background: rgba(255, 255, 255, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .system-header {
+    width: 100%; border: none; background: transparent; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; font-weight: 700; color: var(--text-primary);
+    cursor: pointer; text-align: left; font-family: inherit;
+  }
+  .system-header:hover { background: rgba(255, 255, 255, 0.45); }
+  .system-chevron { font-size: 10px; color: var(--text-muted); transition: transform 0.25s var(--ease-ios); }
+  .system-block.open .system-chevron { transform: rotate(90deg); }
+  .system-subjects {
+    display: none; flex-direction: column; gap: 3px; padding: 2px 8px 8px;
+  }
+  .system-block.open .system-subjects { display: flex; }
+
+  .subject-leaf {
+    border: 1px solid transparent; background: rgba(255, 255, 255, 0.48);
+    border-radius: 10px; padding: 7px 9px; cursor: pointer; text-align: left;
+    transition: all 0.18s ease; font-family: inherit;
+  }
+  .subject-leaf:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(0, 122, 255, 0.25); }
+  .subject-leaf.selected {
+    background: rgba(0, 122, 255, 0.14); border-color: var(--ios-blue);
+  }
+  .subj-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 650; color: var(--text-primary); }
+  .subj-pillars { font-size: 10px; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; }
+  .subj-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* =========================================================
+     TOPBAR & WINDOW CONTROLS
+  ========================================================= */
+  .topbar-strip {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 18px; padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    gap: 12px; flex-wrap: wrap;
+  }
+  .topbar-left-cluster { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .panel-toggle-group {
+    display: inline-flex; align-items: center;
+    background: rgba(255, 255, 255, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 13px; padding: 3px; gap: 3px;
+  }
+  .panel-toggle-btn {
+    border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+    padding: 5px 9px; border-radius: 9px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.2s ease; font-family: inherit;
+  }
+  .panel-toggle-btn svg { width: 17px; height: 17px; display: block; }
+  .panel-toggle-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--text-primary); }
+  .panel-toggle-btn.active-state {
+    background: rgba(255, 255, 255, 0.88); border-color: #fff; color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+  }
+  .panel-toggle-btn.focus-active { background: var(--ios-blue); color: #fff; }
+
+  .sector-crumb { font-size: 10.5px; font-weight: 700; letter-spacing: 0.85px; color: var(--ios-blue); text-transform: uppercase; }
+  .page-h1 { font-size: 23px; font-weight: 700; letter-spacing: -0.4px; margin-top: 2px; }
+  .page-desc { font-size: 13px; color: var(--text-secondary); }
+
+  /* Buttons & Badges */
+  .btn {
+    border: 1px solid transparent; border-radius: 12px; padding: 9px 15px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.16s ease, background 0.16s ease; font-family: inherit;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--ios-blue); color: #fff; box-shadow: 0 5px 15px rgba(0, 122, 255, 0.25); }
+  .btn-primary:hover { background: #0066D6; }
+  .btn-outline { background: rgba(255, 255, 255, 0.58); border-color: rgba(255, 255, 255, 0.82); color: var(--text-primary); }
+  .btn-outline:hover { background: rgba(255, 255, 255, 0.88); }
+  .btn-emerald { background: var(--ios-green); color: #fff; }
+  .btn-danger { background: var(--ios-red-soft); color: var(--ios-red); }
+
+  .badge { font-size: 11px; font-weight: 650; padding: 3px 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-red { background: var(--ios-red-soft); color: var(--ios-red); }
+  .badge-amber { background: var(--ios-amber-soft); color: #B45309; }
+  .badge-green { background: var(--ios-green-soft); color: #15803D; }
+  .badge-blue { background: var(--ios-blue-soft); color: var(--ios-blue); }
+  .badge-purple { background: rgba(88, 86, 214, 0.15); color: var(--ios-purple); }
+
+  /* Cards & Grids */
+  .alas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .ala-card {
+    background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg); padding: 15px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04); cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .ala-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.78); }
+  .ala-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ala-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+  .ala-card.red .ala-title { color: var(--ios-red); }
+  .ala-card.amber .ala-title { color: #D97706; }
+  .ala-card.green .ala-title { color: #15803D; }
+  .ala-count { font-size: 26px; font-weight: 800; }
+  .ala-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+  .card {
+    background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+  .card-title { font-size: 15.5px; font-weight: 700; }
+
+  .case-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 15px; border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 14px; margin-bottom: 9px; background: var(--glass-card-inner);
+    gap: 12px; flex-wrap: wrap; transition: background 0.18s ease, transform 0.18s ease;
+  }
+  .case-row:hover { background: rgba(255, 255, 255, 0.82); transform: translateY(-1px); }
+  .case-info h4 { font-size: 14px; font-weight: 650; margin-bottom: 4px; }
+  .case-meta { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--text-secondary); flex-wrap: wrap; }
+
+  /* Quiz Options & Confidence */
+  .opt-item {
+    display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px;
+    border: 1.5px solid rgba(255, 255, 255, 0.75); border-radius: 14px; margin-bottom: 9px;
+    cursor: pointer; background: rgba(255, 255, 255, 0.55); transition: all 0.16s ease;
+  }
+  .opt-item:hover { background: rgba(255, 255, 255, 0.88); border-color: var(--ios-blue); }
+  .opt-item.selected { border-color: var(--ios-blue); background: var(--ios-blue-soft); }
+  .opt-item.correct { border-color: var(--ios-green); background: var(--ios-green-soft); }
+  .opt-item.wrong { border-color: var(--ios-red); background: var(--ios-red-soft); }
+  .opt-letter {
+    width: 25px; height: 25px; border-radius: 8px; background: rgba(15, 23, 42, 0.08);
+    display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
+  }
+  .opt-item.selected .opt-letter { background: var(--ios-blue); color: #fff; }
+
+  .conf-box { background: rgba(255, 255, 255, 0.52); border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 14px; padding: 12px; margin-top: 12px; }
+  .conf-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .conf-btn {
+    flex: 1; min-width: 105px; padding: 9px; border-radius: 11px;
+    border: 1.5px solid rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.65);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .conf-btn.active-cert { border-color: var(--ios-green); background: var(--ios-green-soft); color: #15803D; }
+  .conf-btn.active-duv { border-color: var(--ios-amber); background: var(--ios-amber-soft); color: #B45309; }
+  .conf-btn.active-chute { border-color: var(--ios-red); background: var(--ios-red-soft); color: var(--ios-red); }
+
+  /* UTI Timer Banner */
+  .uti-timer-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff;
+    padding: 14px 18px; border-radius: 16px; margin-bottom: 16px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); flex-wrap: wrap; gap: 10px;
+  }
+  .timer-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 22px; font-weight: 800; letter-spacing: 1px;
+    padding: 4px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.12);
+    color: #38BDF8;
+  }
+  .timer-clock.danger { color: #FF453A; background: rgba(255, 69, 58, 0.2); }
+
+  /* =========================================================
+     RIGHT MONITOR: INTERACTIVE EXPANDABLE SPACED REPETITION GRAPH
+  ========================================================= */
+  .monitor-head { display: flex; align-items: center; justify-content: space-between; min-width: 290px; gap: 8px; }
+  .monitor-title { font-size: 11px; font-weight: 700; letter-spacing: 0.85px; text-transform: uppercase; color: var(--text-secondary); }
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ios-green); box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.22); }
+  .vital-card {
+    background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+    border-radius: 17px; padding: 14px; min-width: 290px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+  .curve-svg-wrap { position: relative; width: 100%; margin: 8px 0; }
+  .curve-svg { width: 100%; height: 120px; display: block; overflow: visible; transition: height 0.35s var(--ease-ios); }
+  .shell.right-expanded .curve-svg,
+  .shell.right-full .curve-svg { height: 260px; }
+
+  .graph-node { cursor: pointer; transition: r 0.2s ease, stroke-width 0.2s ease; }
+  .graph-node:hover { r: 6.5; stroke-width: 3; }
+
+  .node-inspector {
+    background: rgba(255, 255, 255, 0.72); border: 1px solid #fff;
+    border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 12px;
+  }
+  .expanded-analytics-grid {
+    display: none; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px;
+  }
+  .shell.right-expanded .expanded-analytics-grid,
+  .shell.right-full .expanded-analytics-grid { display: grid; }
+  .mini-stat-box {
+    background: rgba(255, 255, 255, 0.68); border: 1px solid #fff;
+    border-radius: 13px; padding: 12px;
+  }
+
+  .queue-item { padding: 8px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.07); font-size: 12px; cursor: pointer; }
+  .queue-item:hover { background: rgba(255, 255, 255, 0.4); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+  .queue-item:last-child { border-bottom: none; }
+  .queue-top { display: flex; justify-content: space-between; font-weight: 650; margin-bottom: 2px; }
+  .queue-sub { color: var(--text-secondary); font-size: 11px; display: flex; justify-content: space-between; }
+
+  /* Forms & Profile */
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 11px; font-size: 13.5px; color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.68); font-family: inherit;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--ios-blue); background: #fff; }
+
+  .toast {
+    position: fixed; bottom: 22px; right: 22px;
+    background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(16px);
+    color: #fff; padding: 11px 16px; border-radius: 13px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    z-index: 999; display: flex; align-items: center; gap: 8px;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 1100px) {
+    .vital-monitor { display: none; }
+    .shell.right-expanded .vital-monitor, .shell.right-full .vital-monitor { display: flex; }
+  }
+  @media (max-width: 820px) {
+    body { overflow: auto; height: auto; }
+    .shell { flex-direction: column; height: auto; }
+    .badge-sidebar { width: 100%; }
+    .alas-grid, .form-grid, .expanded-analytics-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<style>
+/* ===== v4 ===== */
+.qdots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.qdot{width:30px;height:30px;border-radius:9px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.75);font-size:11.5px;font-weight:700;cursor:pointer;color:var(--text-secondary)}
+.qdot.ans{background:var(--ios-blue-soft);border-color:var(--ios-blue);color:var(--ios-blue)}
+.qdot.flag{background:var(--ios-amber-soft);border-color:var(--ios-amber)}
+.qdot.cur{outline:2px solid var(--ios-blue);outline-offset:1px}
+.t4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.t4-box{background:var(--glass-card-inner);border:1px solid var(--glass-border);border-radius:14px;padding:10px 12px}
+.t4-box b{display:block;font-size:20px;letter-spacing:-.5px}
+.t4-box span{font-size:11px;color:var(--text-secondary);font-weight:600}
+.rep4 details{margin-top:8px;font-size:12.5px}.rep4 summary{cursor:pointer;font-weight:650}
+.rep4 table{width:100%;border-collapse:collapse;font-size:12.5px}.rep4 td{padding:5px 4px;border-bottom:1px solid rgba(15,23,42,.08)}
+</style>
+<style>
+/* ===== v5 ===== */
+html{color-scheme:light}body{overscroll-behavior:none}
+*{scrollbar-width:thin;scrollbar-color:rgba(0,122,255,.30) transparent}
+*::-webkit-scrollbar{width:12px;height:12px}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent;margin:14px 0}
+*::-webkit-scrollbar-thumb{background:rgba(0,122,255,.26);border-radius:99px;border:4px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:rgba(0,122,255,.5);background-clip:padding-box;border:4px solid transparent}
+.sf-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px}
+.sf-tab{flex:0 0 auto;padding:8px 15px;border-radius:99px;border:1px solid var(--glass-border);background:var(--glass-bg);font:600 13px var(--font-apple);color:var(--text-secondary);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.sf-tab.on{background:var(--ios-blue);color:#fff;border-color:var(--ios-blue)}
+.ref-g{margin-bottom:14px}.ref-g h4{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.ref-i{padding:9px 12px;border-radius:13px;background:var(--glass-card-inner);border:1px solid var(--glass-border);margin-bottom:6px;font-size:13px}
+.ref-i small{display:block;color:var(--text-secondary);font-size:11.5px}
+.chip5{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:650;background:var(--ios-red-soft);color:#B91C1C;margin:2px 4px 0 0}
+.rec5{padding:12px 14px;border-radius:15px;background:var(--glass-card-inner);border:1px solid var(--glass-border);margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.f5{width:100%;min-height:96px;border-radius:13px;border:1px solid var(--glass-border);background:var(--glass-card-inner);padding:10px 12px;font:13px var(--font-apple);color:var(--text-primary);resize:vertical}
+#mTabs,#mBack{display:none}
+@media(max-width:820px){
+ html,body{height:100dvh;overflow:hidden}
+ .shell{height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 8px calc(74px + env(safe-area-inset-bottom));flex-direction:column;gap:8px}
+ .center-stage{flex:1 1 auto;min-height:0;width:100%;padding:14px}
+ .badge-sidebar{position:fixed;top:calc(8px + env(safe-area-inset-top));bottom:8px;left:8px;width:min(88vw,340px);z-index:70;transform:translateX(-115%);transition:transform .38s var(--ease-ios);background:rgba(255,255,255,.82);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%)}
+ body.m-left .badge-sidebar{transform:none}
+ #mBack{display:block;position:fixed;inset:0;z-index:65;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .3s}
+ body.m-left #mBack{opacity:1;pointer-events:auto}
+ .vital-monitor,.panel-toggle-group,.page-desc,#activeSubjectChip{display:none!important}
+ .topbar-strip{margin-bottom:10px}.page-h1{font-size:20px}
+ #mTabs{display:flex;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;padding:6px;border-radius:24px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+ #mTabs button{flex:1;border:0;background:none;padding:7px 0;border-radius:18px;font:600 10.5px var(--font-apple);color:var(--text-secondary);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px}
+ #mTabs button span{font-size:19px}#mTabs button.on{background:var(--ios-blue-soft);color:var(--ios-blue)}
+ .btn,.opt-item,.sf-tab{min-height:44px}input,select,textarea{font-size:16px!important}
+ .t4-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+<style>
+/* ===== v6 ===== */
+#authOv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:linear-gradient(135deg,#E2ECFD,#D8E6FB)}
+.auth-card{width:min(400px,100%);padding:28px 26px;border-radius:28px;background:rgba(255,255,255,.72);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 24px 60px rgba(15,23,42,.14);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);font-family:var(--font-apple);text-align:center}
+.auth-card h2{font-size:24px;letter-spacing:-.5px;margin:4px 0}.auth-card p{font-size:13px;color:var(--text-secondary);margin-bottom:12px}
+.auth-card input:not([type=checkbox]){width:100%;padding:12px 14px;margin-bottom:9px;border-radius:14px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.85);font:16px var(--font-apple)}
+.auth-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(15,23,42,.07);margin-bottom:12px}
+.auth-tabs button{flex:1;border:0;padding:8px;border-radius:11px;background:none;font:600 13px var(--font-apple);cursor:pointer;color:var(--text-secondary)}
+.auth-tabs button.on{background:#fff;color:var(--ios-blue);box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.auth-go{width:100%;padding:13px;border:0;border-radius:14px;background:var(--ios-blue);color:#fff;font:700 15px var(--font-apple);cursor:pointer;margin:6px 0 10px}
+.auth-go:disabled{opacity:.6}.auth-keep{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text-secondary);margin:2px 0 6px}
+#aErr{min-height:18px;font-size:12.5px;color:#B91C1C;margin-bottom:4px}
+.auth-card a,.auth-card summary{font-size:12.5px;color:var(--ios-blue);cursor:pointer}.auth-card details{margin:10px 0;text-align:left}
+.auth-note{font-size:11px!important;color:var(--text-muted)!important;margin-top:10px}
+#remBanner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;width:min(560px,calc(100% - 20px));display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:20px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);font-size:13px}
+#revOv{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(226,236,253,.6);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%)}
+.rev-card{width:min(560px,100%);max-height:92dvh;overflow:auto;padding:22px;border-radius:26px;background:rgba(255,255,255,.78);border:1.5px solid #fff;box-shadow:0 24px 60px rgba(15,23,42,.14)}
+.rev-q{font-size:17px;font-weight:650;line-height:1.45;margin:14px 0 16px}.rev-a{padding:14px;border-radius:15px;background:var(--ios-green-soft);margin-bottom:12px;font-size:13.5px}
+.rev-rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+</style>
+<script>
+/* ===== v6: CONTA — isola dados por usuário antes de qualquer script do app ===== */
+(function(){
+const S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=localStorage,SS=sessionStorage;
+let kp=null;try{kp=JSON.parse(g.call(L,"auth_keep")||"null")}catch(e){}
+if(!g.call(SS,"auth_uid")&&kp&&kp.id){s.call(SS,"auth_uid",kp.id);s.call(SS,"auth_email",kp.email||"");s.call(SS,"auth_name",kp.name||"");s.call(SS,"auth_mode",kp.mode||"local");if(kp.tok)s.call(SS,"auth_tok",kp.tok)}
+const uid=g.call(SS,"auth_uid")||"";window.__uid=uid;
+const he=k=>typeof k==="string"&&k.slice(0,3)==="he_",K=k=>"u"+uid+":"+k;let T;
+const dirty=k=>{if(k==="he_v6_ts")return;s.call(L,K("he_v6_ts"),Date.now());clearTimeout(T);T=setTimeout(()=>window.__push&&window.__push(),3000)};
+S.getItem=function(k){return this!==L||!he(k)?g.call(this,k):(uid?g.call(this,K(k)):null)};
+S.setItem=function(k,v){if(this!==L||!he(k))return s.call(this,k,v);if(uid){s.call(this,K(k),v);dirty(k)}};
+S.removeItem=function(k){if(this!==L||!he(k))return r.call(this,k);if(uid){r.call(this,K(k));dirty(k)}};
+const CFG=()=>{try{return JSON.parse(g.call(L,"auth_cfg")||"null")}catch(e){return null}};
+const tk=()=>g.call(SS,"auth_tok")||"";
+async function sb(p,o={},t){
+  const c=CFG(),go=x=>fetch(c.url+p,{...o,headers:{apikey:c.key,"Content-Type":"application/json",...(x?{Authorization:"Bearer "+x}:{}),...(o.headers||{})}});
+  let q=await go(t);
+  if(q.status===401&&t&&g.call(L,"auth_rt")){const z=await fetch(c.url+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:g.call(L,"auth_rt")})});
+    if(z.ok){const j=await z.json();s.call(SS,"auth_tok",j.access_token);s.call(L,"auth_rt",j.refresh_token);q=await go(j.access_token)}}
+  if(!q.ok){const e=await q.json().catch(()=>({}));throw new Error(e.msg||e.error_description||e.message||("Erro "+q.status))}
+  return q.status===204?null:q.json();
+}
+window.__push=async function(){
+  if(!CFG()||!tk()||g.call(SS,"auth_mode")!=="cloud")return;const d={},p="u"+uid+":";
+  for(let i=0;i<L.length;i++){const k=L.key(i);if(k.startsWith(p+"he_"))d[k.slice(p.length)]=g.call(L,k)}
+  try{await sb("/rest/v1/user_state?on_conflict=user_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:uid,data:d,updated_at:new Date().toISOString()})},tk())}catch(e){console.warn("sync",e)}
+};
+async function pull(id,tok){
+  const rows=await sb("/rest/v1/user_state?user_id=eq."+id+"&select=data,updated_at",{},tok),row=rows&&rows[0],p="u"+id+":";
+  if(row&&row.data&&new Date(row.updated_at).getTime()>Number(g.call(L,p+"he_v6_ts")||0))
+    for(const k of Object.keys(row.data))if(he(k)&&typeof row.data[k]==="string")s.call(L,p+k,row.data[k]);
+}
+const enc=new TextEncoder(),b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function hash(pw,salt,it){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:it},k,256))}
+const users=()=>{try{return JSON.parse(g.call(L,"auth_users")||"{}")}catch(e){return{}}},saveU=u=>s.call(L,"auth_users",JSON.stringify(u));
+function logout(){["auth_uid","auth_email","auth_name","auth_mode","auth_tok"].forEach(k=>r.call(SS,k));r.call(L,"auth_keep");r.call(L,"auth_rt");location.reload()}
+window.__auth={
+  mode:g.call(SS,"auth_mode")||"local",email:g.call(SS,"auth_email")||"",logout,
+  async changePw(o,n){
+    if(n.length<8)throw new Error("A nova senha precisa ter ao menos 8 caracteres");
+    if(this.mode==="cloud"){await sb("/auth/v1/user",{method:"PUT",body:JSON.stringify({password:n})},tk());return}
+    const U=users(),u=U[this.email];if(!u||await hash(o,unb(u.salt),u.it)!==u.h)throw new Error("Senha atual incorreta");
+    const sl=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(sl);u.it=250000;u.h=await hash(n,sl,250000);saveU(U);
+  },
+  del(){const U=users();delete U[this.email];saveU(U);const p="u"+uid+":",ks=[];for(let i=0;i<L.length;i++)ks.push(L.key(i));ks.forEach(k=>k.startsWith(p)&&r.call(L,k));logout()}
+};
+if(uid)return;
+document.addEventListener("DOMContentLoaded",()=>{
+  const $=i=>document.getElementById(i);let mode="in";
+  document.body.insertAdjacentHTML("beforeend",`<div id="authOv"><form class="auth-card" id="authF" onsubmit="return false"><div style="font-size:40px">🏥</div><h2>Hospital Escola</h2>
+   <p id="aSub">${CFG()?"☁️ Modo nuvem ativo":"Entre para continuar seus estudos"}</p>
+   <div class="auth-tabs"><button type="button" data-m="in" class="on">Entrar</button><button type="button" data-m="up">Criar conta</button></div>
+   <input id="aName" placeholder="Seu nome" autocomplete="name" hidden>
+   <input id="aMail" type="email" placeholder="E-mail" autocomplete="email" required>
+   <input id="aPass" type="password" placeholder="Senha (mín. 8 caracteres)" autocomplete="current-password" required>
+   <label class="auth-keep"><input type="checkbox" id="aKeep" checked> Manter conectado neste aparelho</label>
+   <div id="aErr" role="alert"></div><button type="submit" id="aGo" class="auth-go">Entrar</button><a href="#" id="aForgot">Esqueci a senha</a>
+   <details><summary>☁️ Modo nuvem (sincronizar entre aparelhos)</summary><p style="margin-top:8px">Cole a URL e a chave pública (anon) do seu projeto Supabase.</p>
+   <input id="cUrl" placeholder="https://xxxx.supabase.co" value="${CFG()?CFG().url:""}"><input id="cKey" placeholder="anon key">
+   <div style="display:flex;gap:8px"><button type="button" id="cSave" class="auth-go" style="margin:0">Salvar</button><button type="button" id="cDel" class="auth-go" style="margin:0;background:#64748B">Voltar ao local</button></div></details>
+   <p class="auth-note">Modo local: a senha restringe o acesso neste aparelho, mas os dados não são criptografados. Para segurança real e sincronização use o modo nuvem.</p></form></div>`);
+  const err=m=>{$("aErr").textContent=m||""};
+  document.querySelectorAll(".auth-tabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".auth-tabs button").forEach(x=>x.classList.toggle("on",x===b));$("aName").hidden=mode!=="up";$("aGo").textContent=mode==="up"?"Criar conta":"Entrar";$("aPass").autocomplete=mode==="up"?"new-password":"current-password";err("")});
+  $("cSave").onclick=()=>{const u=$("cUrl").value.trim().replace(/\/$/,""),k=$("cKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)||k.length<20)return err("URL ou chave inválida");s.call(L,"auth_cfg",JSON.stringify({url:u,key:k}));location.reload()};
+  $("cDel").onclick=()=>{r.call(L,"auth_cfg");location.reload()};
+  $("aForgot").onclick=async e=>{e.preventDefault();const em=$("aMail").value.trim();if(!CFG())return err("No modo local não há recuperação. Se você exportou um backup, crie uma nova conta e importe.");if(!em)return err("Digite seu e-mail");try{await sb("/auth/v1/recover",{method:"POST",body:JSON.stringify({email:em})});err("Se o e-mail existir, enviamos as instruções.")}catch(x){err(x.message)}};
+  function finish(id,em,nm,m,j){
+    s.call(SS,"auth_uid",id);s.call(SS,"auth_email",em);s.call(SS,"auth_name",nm||"");s.call(SS,"auth_mode",m);
+    if(j){s.call(SS,"auth_tok",j.access_token);s.call(L,"auth_rt",j.refresh_token)}
+    if($("aKeep").checked)s.call(L,"auth_keep",JSON.stringify({id,email:em,name:nm,mode:m,tok:j&&j.access_token}));
+    location.reload();
+  }
+  $("authF").addEventListener("submit",async()=>{
+    const em=$("aMail").value.trim().toLowerCase(),pw=$("aPass").value,nm=$("aName").value.trim().replace(/[<>]/g,"").slice(0,60),up=mode==="up";err("");
+    if(!/^\S+@\S+\.\S+$/.test(em))return err("E-mail inválido");if(pw.length<8)return err("A senha precisa ter ao menos 8 caracteres");if(up&&nm.length<2)return err("Informe seu nome");
+    if(!window.crypto||!crypto.subtle)return err("Navegador sem suporte a criptografia (use HTTPS).");
+    let lock={};try{lock=JSON.parse(g.call(L,"auth_lock")||"{}")}catch(e){}
+    if(lock.until>Date.now())return err("Muitas tentativas. Aguarde "+Math.ceil((lock.until-Date.now())/1000)+"s.");
+    $("aGo").disabled=true;
+    try{
+      if(CFG()){
+        let j;if(up){j=await sb("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:em,password:pw,data:{name:nm}})});if(!j.access_token){err("Conta criada. Confirme o e-mail e depois entre.");return}}
+        else j=await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:em,password:pw})});
+        await pull(j.user.id,j.access_token);finish(j.user.id,em,(j.user.user_metadata||{}).name||nm,"cloud",j);return;
+      }
+      const U=users();
+      if(up){
+        if(U[em])return err("Este e-mail já está cadastrado");
+        const first=!Object.keys(U).length,sl=crypto.getRandomValues(new Uint8Array(16)),id=crypto.randomUUID();
+        U[em]={id,name:nm,salt:b64(sl),it:250000,h:await hash(pw,sl,250000)};saveU(U);
+        if(first)["he_ios_profile_v3","he_ios_subject_stats","he_ios_xp_v3","he_v4_meta","he_v4_errors","he_v4_exam"].forEach(k=>{const v=g.call(L,k);if(v!==null){s.call(L,"u"+id+":"+k,v);r.call(L,k)}});
+        finish(id,em,nm,"local");
+      }else{
+        const u=U[em];
+        if(!u||await hash(pw,unb(u.salt),u.it)!==u.h){const n=(lock.n||0)+1;s.call(L,"auth_lock",JSON.stringify({n,until:n>=5?Date.now()+30000:0}));return err("E-mail ou senha incorretos")}
+        r.call(L,"auth_lock");finish(u.id,em,u.name,"local");
+      }
+    }catch(x){err(x.message||"Falha ao entrar")}finally{$("aGo").disabled=false}
+  });
+});
+})();
+</script>
+</head>
+<body>
+
+<div class="liquid-canvas">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- =========================================================
+     1. QUESTIONÁRIO DE ONBOARDING (PRIMEIRO ACESSO)
+========================================================= -->
+<div id="onboardingOverlay" class="onboarding-overlay hidden">
+  <div class="onboarding-card">
+    <div class="ob-header">
+      <div class="ob-pill">✚ HOSPITAL ESCOLA · MED OS</div>
+      <h1 class="ob-title" id="obStepTitle">Configure seu Prontuário Acadêmico</h1>
+      <p class="ob-sub" id="obStepSub">Calibre os ciclos, o foco de residência e seu nível inicial nas matérias.</p>
+    </div>
+
+    <div class="ob-steps-dots">
+      <div class="ob-dot active" id="dot1"></div>
+      <div class="ob-dot" id="dot2"></div>
+    </div>
+
+    <div id="obStep1">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Seu Nome Completo (Crachá)</label>
+          <input type="text" class="form-input" id="obName" placeholder="Ex: Acad. Mariana Costa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Faculdade de Medicina</label>
+          <input type="text" class="form-input" id="obUniversity" placeholder="Ex: UFMG / USP / UNIFESP / PUC">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Período Atual da Graduação</label>
+          <select class="form-select" id="obSemester" onchange="renderOnboardingPillars()">
+            <option value="1º Período">1º Período — Ciclo Básico</option>
+            <option value="2º Período">2º Período — Ciclo Básico</option>
+            <option value="3º Período" selected>3º Período — Ciclo Básico</option>
+            <option value="4º Período">4º Período — Ciclo Básico</option>
+            <option value="5º Período">5º Período — Ciclo Clínico</option>
+            <option value="6º Período">6º Período — Ciclo Clínico</option>
+            <option value="7º Período">7º Período — Ciclo Clínico</option>
+            <option value="8º Período">8º Período — Ciclo Clínico</option>
+            <option value="9º Período">9º Período — Internato</option>
+            <option value="10º Período">10º Período — Internato</option>
+            <option value="11º Período">11º Período — Internato</option>
+            <option value="12º Período">12º Período — Internato</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Foco Principal de Prova (UTI / Simulados)</label>
+          <select class="form-select" id="obExamFocus">
+            <option value="ENAMED / INEP">ENAMED · Exame Nacional de Avaliação Médica</option>
+            <option value="ENARE">ENARE · Exame Nacional de Residência</option>
+            <option value="USP-SP / UNIFESP">USP-SP / UNIFESP / UNICAMP</option>
+            <option value="PSU-MG">PSU-MG · Processo Seletivo Unificado MG</option>
+            <option value="SUS-SP">SUS-SP · Secretaria Estadual SP</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:22px; display:flex; justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="goOnboardingStep2()">Avançar para Autoavaliação →</button>
+      </div>
+    </div>
+
+    <div id="obStep2" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <span class="badge badge-blue" id="obCycleLabel">Matérias Pilares · Ciclo Básico</span>
+        <span style="font-size:11.5px; color:var(--text-secondary);">💊 0–5: Sala Vermelha | 🥼 6–8: Sala Amarela | 🩺 9–10: Sala Verde</span>
+      </div>
+      <div id="pillarsScaleContainer"></div>
+      <div style="margin-top:20px; display:flex; justify-content:space-between;">
+        <button class="btn btn-outline" onclick="backOnboardingStep1()">← Voltar</button>
+        <button class="btn btn-primary" onclick="finishOnboardingAndBoot()">Inicializar Hospital Escola →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     2. TELA DE INICIALIZAÇÃO FLUIDA ESTILO iOS
+========================================================= -->
+<div id="iosBootScreen" class="ios-boot-screen">
+  <div class="boot-stage-container">
+    <div class="boot-emblem" id="bootLogo">✚</div>
+    <div class="boot-flow-slot slot-visible" id="bootLoaderSlot">
+      <div class="boot-progress-track">
+        <div class="boot-progress-fill" id="bootFill"></div>
+      </div>
+      <div class="boot-caption" id="bootStatusText">Iniciando Med OS...</div>
+    </div>
+    <div class="boot-flow-slot slot-waiting" id="bootHelloSlot">
+      <div class="boot-hello" id="bootGreeting">Olá, Acadêmico.</div>
+      <div class="boot-sub-hello" id="bootSubGreeting">Seu hospital escola está calibrado.</div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     3. PLATAFORMA PRINCIPAL (3 ZONAS FLUIDAS)
+========================================================= -->
+<div class="shell" id="mainShell">
+  <!-- ZONA 1: MENU ESQUERDO (ALAS + CICLOS -> SISTEMAS -> MATÉRIAS & PILARES) -->
+  <aside class="badge-sidebar" id="leftSidebar">
+    <div class="hospital-logo">
+      <div class="hospital-brand">
+        <div class="logo-cross">+</div>
+        <div>
+          <h1>Hospital Escola</h1>
+          <span>Liquid Glass Med OS</span>
+        </div>
+      </div>
+      <button class="apple-sidebar-btn" title="Retrair Menu Esquerdo" onclick="toggleLeftSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="16" rx="4.5" />
+          <rect x="5.2" y="6.2" width="5.2" height="11.6" rx="2" fill="currentColor" fill-opacity="0.8" stroke="none" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="id-card">
+      <div class="id-header">
+        <div class="id-avatar" id="sidebarAvatar">LM</div>
+        <div>
+          <div class="id-name" id="sidebarName">Acad. Lucas Mendes</div>
+          <div class="id-inst" id="sidebarInst">Faculdade de Medicina · 3º Período</div>
+          <div class="id-role" id="rankBadge">FOCO: ENAMED / INEP</div>
+        </div>
+      </div>
+      <div class="id-meta">
+        <span>Retenção Global</span>
+        <strong style="color:var(--ios-blue)" id="xpText">68% · 1.420 XP</strong>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <div class="id-actions">
+        <button class="btn-edit-badge" onclick="switchView('perfil')">🪪 Editar Crachá</button>
+        
+      </div>
+    </div>
+
+    <!-- ALAS DO HOSPITAL -->
+    <div>
+      <div class="nav-group-label">Alas do Hospital</div>
+      <div class="nav-list">
+        <button class="nav-btn active" data-view="ps" onclick="switchView('ps')">
+          <span class="nav-left">🚨 Pronto-Socorro (Base)</span>
+          <span class="nav-pill" id="pillPS">Salas</span>
+        </button>
+        <button class="nav-btn" data-view="enfermaria" onclick="switchView('enfermaria')">
+          <span class="nav-left">🩺 Enfermaria (Listas)</span>
+          <span class="nav-pill">Treino</span>
+        </button>
+        <button class="nav-btn" data-view="uti" onclick="switchView('uti')">
+          <span class="nav-left">🏥 UTI (ENAMED & Provas)</span>
+          <span class="nav-pill">Timer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CICLOS -> SISTEMAS -> MATÉRIAS & PILARES -->
+    <div>
+      <div class="nav-group-label">Ciclos & Sistemas Médicos</div>
+      <div class="cycle-tabs" id="cycleTabs">
+        <button class="cycle-tab-btn active" data-cycle="Básico" onclick="selectCycle('Básico')">Básico</button>
+        <button class="cycle-tab-btn" data-cycle="Clínico" onclick="selectCycle('Clínico')">Clínico</button>
+        <button class="cycle-tab-btn" data-cycle="Internato" onclick="selectCycle('Internato')">Internato</button>
+      </div>
+    </div>
+
+    <div class="systems-tree" id="systemsTreeContainer"></div>
+  </aside>
+
+  <!-- ZONA 2: ÁREA CENTRAL DAS ALAS -->
+  <main class="center-stage">
+    <div class="topbar-strip">
+      <div class="topbar-left-cluster">
+        <div class="panel-toggle-group" title="Ajustar painéis">
+          <button class="panel-toggle-btn active-state" id="btnToggleLeft" title="Menu Esquerdo" onclick="toggleLeftSidebar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="16" rx="4.5" />
+              <rect x="5.2" y="6.2" width="5.2" height="11.6" rx="2" fill="currentColor" fill-opacity="0.82" stroke="none" />
+            </svg>
+          </button>
+          <button class="panel-toggle-btn" id="btnToggleCinema" title="Modo Foco Central" onclick="toggleCinemaFocus()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="16" rx="4.5" />
+              <rect x="6.5" y="7" width="11" height="10" rx="2" fill="currentColor" fill-opacity="0.22" stroke="none" />
+            </svg>
+            <span>Foco</span>
+          </button>
+          <button class="panel-toggle-btn active-state" id="btnToggleRight" title="Monitor de Revisão Direito" onclick="toggleRightSidebar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="16" rx="4.5" />
+              <rect x="13.6" y="6.2" width="5.2" height="11.6" rx="2" fill="currentColor" fill-opacity="0.82" stroke="none" />
+            </svg>
+          </button>
+        </div>
+
+        <div>
+          <div class="sector-crumb" id="sectorCrumb">PRONTO-SOCORRO · CONSTRUÇÃO DE BASE TEÓRICA</div>
+          <h2 class="page-h1" id="pageTitle">Pronto-Socorro: Salas de Estabilização</h2>
+          <p class="page-desc" id="pageSubtitle">Construa sua base teórica com calma: questões específicas, diretas e organizadas por matéria.</p>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span class="badge badge-blue" id="activeSubjectChip">📌 Matéria Ativa: Anatomia Cardiovascular</span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ALA 1: PRONTO-SOCORRO (SALAS VERMELHA, AMARELA, VERDE + BASE CALMA)
+    ========================================================= -->
+    <section id="view-ps" class="view-section">
+      <div class="alas-grid">
+        <div class="ala-card red" onclick="filterPSRoom('red')">
+          <div class="ala-head">
+            <span class="ala-title">🚨 Sala Vermelha</span>
+            <span class="badge badge-red">Base Crítica (≤5)</span>
+          </div>
+          <div class="ala-count" id="psRedCount">0</div>
+          <div class="ala-sub">Matérias que exigem construção teórica calma</div>
+        </div>
+        <div class="ala-card amber" onclick="filterPSRoom('amber')">
+          <div class="ala-head">
+            <span class="ala-title">⚠️ Sala Amarela</span>
+            <span class="badge badge-amber">Em Evolução (6–8)</span>
+          </div>
+          <div class="ala-count" id="psAmberCount">0</div>
+          <div class="ala-sub">Fixação guiada com questões fáceis e específicas</div>
+        </div>
+        <div class="ala-card green" onclick="filterPSRoom('green')">
+          <div class="ala-head">
+            <span class="ala-title">✅ Sala Verde</span>
+            <span class="badge badge-green">Estabilizadas (9–10)</span>
+          </div>
+          <div class="ala-count" id="psGreenCount">0</div>
+          <div class="ala-sub">Base sólida · Prontas para Enfermaria e UTI</div>
+        </div>
+      </div>
+
+      <!-- Estação de Construção de Base da Matéria Selecionada -->
+      <div class="card" id="psActiveStudyCard"></div>
+
+      <!-- Mapa das Salas do Pronto-Socorro -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🏥 Matérias Distribuídas nas Salas do Pronto-Socorro</h3>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="filterPSRoom('all')">Todas</button>
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="filterPSRoom('red')">Vermelha</button>
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="filterPSRoom('amber')">Amarela</button>
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:11.5px;" onclick="filterPSRoom('green')">Verde</button>
+          </div>
+        </div>
+        <div id="psRoomsList"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ALA 2: ENFERMARIA (LISTAS SORTIDAS DA MATÉRIA - FÁCIL/MÉDIA/DIFÍCIL, SEM INTERSECÇÃO)
+    ========================================================= -->
+    <section id="view-enfermaria" class="view-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-amber">ENFERMARIA · TREINO INTRA-MATÉRIA</span>
+            <h3 class="card-title" style="margin-top:6px;">Listas Sortidas por Matéria (Sem Intersecção entre Disciplinas)</h3>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">
+              Ao escolher <strong>Anatomia</strong>, você recebe questões sortidas de <em>todos os sistemas</em> (Cardiovascular, Respiratório, Renal, Neuro), mas <strong>100% focadas em Anatomia</strong>, mesclando níveis Fácil, Médio e Difícil.
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+          <select class="form-select" style="max-width:260px;" id="enfDisciplineSelect" onchange="generateEnfermariaList()">
+            <option value="Anatomia">Matéria: Anatomia (Todos os Sistemas)</option>
+            <option value="Fisiologia">Matéria: Fisiologia (Todos os Sistemas)</option>
+            <option value="Histologia">Matéria: Histologia (Todos os Sistemas)</option>
+            <option value="Semiologia">Matéria: Semiologia (Todos os Sistemas)</option>
+            <option value="Patologia">Matéria: Patologia (Todos os Sistemas)</option>
+            <option value="Pediatria">Matéria: Pediatria (Todos os Pilares)</option>
+            <option value="Clínica Médica">Matéria: Clínica Médica (Todos os Sistemas)</option>
+            <option value="Cirurgia Geral">Matéria: Cirurgia Geral (Todos os Pilares)</option>
+            <option value="Ginecologia e Obstetrícia">Matéria: Ginecologia e Obstetrícia</option>
+          </select>
+          <button class="btn btn-primary" onclick="generateEnfermariaList()">🔀 Sortear Nova Lista (Fácil · Média · Difícil)</button>
+        </div>
+
+        <div id="enfermariaQuizBox"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ALA 3: UTI (SIMULADOS & PROVAS ENAMED / RESIDÊNCIA COM TIMER)
+    ========================================================= -->
+    <section id="view-uti" class="view-section hidden">
+      <!-- Timer Ativo (Aparece quando uma prova inicia) -->
+      <div id="utiActiveExamArea" class="hidden">
+        <div class="uti-timer-bar">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:#94A3B8;" id="utiExamBadge">SIMULADO OFICIAL EM ANDAMENTO</div>
+            <div style="font-size:16px; font-weight:700;" id="utiExamTitle">ENAMED 2025 — Prova Objetiva Completa</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="text-align:right;">
+              <div style="font-size:10px; color:#94A3B8;">TEMPO RESTANTE</div>
+              <div class="timer-clock" id="utiClockDisplay">04:00:00</div>
+            </div>
+            <button class="btn btn-danger" onclick="finishUtiExam()">Encerrar & Corrigir</button>
+          </div>
+        </div>
+        <div class="card" id="utiExamQuestionBox"></div>
+      </div>
+
+      <!-- Banco de Provas ENAMED, Residências e Simulados Autorais -->
+      <div id="utiExamCatalog">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-red">UTI · ALTA PERFORMANCE E ESTRATÉGIA</span>
+              <h3 class="card-title" style="margin-top:6px;">Banco de Provas Oficiais (ENAMED & Residência) + Simulados Autorais</h3>
+            </div>
+            <select class="form-select" style="max-width:230px;" id="utiFilterSelect" onchange="renderUtiCatalog()">
+              <option value="ALL">Todas as Bancas Disponíveis</option>
+              <option value="ENAMED">ENAMED (Todas as Edições)</option>
+              <option value="RESIDENCIA">Provas de Residência (Foco)</option>
+              <option value="AUTORAL">Simulados Autorais Adaptativos</option>
+            </select>
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">
+            Treine gestão de tempo real com cronômetro oficial, questões interdisciplinares e simulados autorais gerados com base nas suas lacunas da Enfermaria e Pronto-Socorro.
+          </p>
+          <div id="utiExamsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW PERFIL -->
+    <section id="view-perfil" class="view-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🪪 Crachá Institucional & Foco de Residência</h3>
+          <button class="btn btn-outline" onclick="switchView('ps')">← Voltar às Alas</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Nome no Crachá</label>
+            <input type="text" class="form-input" id="inpName">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Faculdade</label>
+            <input type="text" class="form-input" id="inpUniversity">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Período</label>
+            <select class="form-select" id="inpSemester">
+              <option value="1º Período">1º Período</option>
+              <option value="2º Período">2º Período</option>
+              <option value="3º Período">3º Período</option>
+              <option value="4º Período">4º Período</option>
+              <option value="5º Período">5º Período</option>
+              <option value="6º Período">6º Período</option>
+              <option value="7º Período">7º Período</option>
+              <option value="8º Período">8º Período</option>
+              <option value="9º Período">9º Período</option>
+              <option value="10º Período">10º Período</option>
+              <option value="11º Período">11º Período</option>
+              <option value="12º Período">12º Período</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Banca Foco de Residência / ENAMED</label>
+            <select class="form-select" id="inpExamFocus">
+              <option value="ENAMED / INEP">ENAMED / INEP</option>
+              <option value="ENARE">ENARE</option>
+              <option value="USP-SP / UNIFESP">USP-SP / UNIFESP / UNICAMP</option>
+              <option value="PSU-MG">PSU-MG</option>
+              <option value="SUS-SP">SUS-SP</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:space-between;">
+          <button class="btn btn-danger" onclick="resetAllStorage()">Resetar Dados</button>
+          <button class="btn btn-primary" onclick="saveProfileData()">Salvar Alterações</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       ZONA 3: MONITOR DIREITO EXPANSÍVEL (GRÁFICO CLICÁVEL POR MATÉRIA)
+  ========================================================= -->
+  <aside class="vital-monitor" id="rightSidebar">
+    <div class="monitor-head">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="pulse-dot"></span>
+        <span class="monitor-title">Curva Espaçada · Matéria</span>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <!-- Botão de Expansão do Monitor Direito -->
+        <button class="apple-sidebar-btn" id="btnExpandRight" title="Expandir Monitor para Análise Detalhada" onclick="cycleRightMonitorSize()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <!-- Botão de Retração -->
+        <button class="apple-sidebar-btn" title="Retrair Monitor Direito" onclick="toggleRightSidebar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="18" height="16" rx="4.5" />
+            <rect x="13.6" y="6.2" width="5.2" height="11.6" rx="2" fill="currentColor" fill-opacity="0.8" stroke="none" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Card Principal do Gráfico Interativo da Matéria Selecionada -->
+    <div class="vital-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+        <div>
+          <span class="badge badge-blue" id="graphCycleTag">CICLO BÁSICO · CARDIOVASCULAR</span>
+          <h4 style="font-size:15px; font-weight:700; margin-top:5px;" id="graphSubjectTitle">Anatomia Cardiovascular</h4>
+          <span style="font-size:11.5px; color:var(--text-secondary);" id="graphPillarsSub">Pilares: Morfologia · Vascularização · Relações</span>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:11px; color:var(--text-secondary); display:block;">Retenção Atual</span>
+          <strong style="font-size:18px; color:var(--ios-blue);" id="graphRetentionPct">70%</strong>
+        </div>
+      </div>
+
+      <!-- Gráfico SVG Clicável -->
+      <div class="curve-svg-wrap">
+        <svg class="curve-svg" id="interactiveCurveSvg" viewBox="0 0 360 140"></svg>
+      </div>
+      <div style="font-size:11px; color:var(--text-muted); text-align:center;">
+        👆 Clique nos pontos (D0, 24h, 7d, 15d, 30d) para inspecionar a retenção e registrar revisão
+      </div>
+
+      <!-- Inspetor do Ponto Clicado -->
+      <div class="node-inspector" id="graphNodeInspector"></div>
+
+      <!-- Painel Extra Quando o Monitor Direito Está Expandido -->
+      <div class="expanded-analytics-grid" id="expandedAnalyticsGrid"></div>
+    </div>
+
+    <!-- Fila de Revisões da Matéria / Ciclo -->
+    <div class="vital-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="monitor-title">⏰ Agenda da Matéria & Sistema</span>
+        <button class="btn btn-outline" style="padding:4px 9px; font-size:11px;" onclick="registerSubjectReview()">+ Registrar Revisão Hoje</button>
+      </div>
+      <div id="rightQueueList"></div>
+    </div>
+  </aside>
+</div>
+
+<div id="toastBox" class="toast hidden">✅ <span id="toastMsg">Atualizado!</span></div>
+
+<script>
+  /* =========================================================
+     BANCO CURRICULAR COMPLETO: CICLOS -> SISTEMAS -> MATÉRIAS & PILARES
+  ========================================================= */
+  const curriculumData = {
+    "Básico": [
+      {
+        system: "❤️ Sistema Cardiovascular",
+        subjects: [
+          {
+            id: "bas_cardio_anat",
+            discipline: "Anatomia",
+            name: "Anatomia Cardiovascular",
+            pillars: ["Câmaras Cardíacas e Valvas", "Irrigação Coronariana", "Grandes Vasos e Mediastino"],
+            easyQuestion: {
+              stem: "[Base Fácil · Anatomia] Qual artéria coronária origina, na maioria da população (dominância direita), a artéria interventricular posterior?",
+              options: [
+                "Artéria Coronária Direita (ACD)",
+                "Artéria Circunflexa (ACX)",
+                "Artéria Descendente Anterior (ADA)",
+                "Artéria Marginal Esquerda"
+              ],
+              correct: 0,
+              explanation: "Em cerca de 80-85% dos indivíduos (dominância direita), a Artéria Coronária Direita emite o ramo interventricular posterior, irrigando o terço posterior do septo."
+            },
+            summary: "O coração situa-se no mediastino médio. A ACD irriga átrio direito, ventrículo direito e parede inferior; a ACE divide-se em ADA (parede anterior e septo) e ACX (parede lateral)."
+          },
+          {
+            id: "bas_cardio_fisio",
+            discipline: "Fisiologia",
+            name: "Fisiologia Cardiovascular",
+            pillars: ["Ciclo Cardíaco e Bulhas", "Lei de Frank-Starling", "Controle da Pressão Arterial"],
+            easyQuestion: {
+              stem: "[Base Fácil · Fisiologia] O que determina diretamente a Lei de Frank-Starling no músculo cardíaco?",
+              options: [
+                "Quanto maior o retorno venoso (pré-carga), maior a força de contração sistólica dentro dos limites fisiológicos.",
+                "O aumento da frequência cardíaca reduz automaticamente o volume sistólico.",
+                "A pós-carga depende exclusivamente da complacência atrial direita.",
+                "O nó atrioventricular possui maior velocidade de condução que as fibras de Purkinje."
+              ],
+              correct: 0,
+              explanation: "O estiramento otimizado dos sarcômeros pelo maior volume diastólico final aumenta a sensibilidade ao cálcio e a força de ejeção."
+            },
+            summary: "Débito Cardíaco (DC) = Frequência Cardíaca × Volume Sistólico. O Volume Sistólico é regulado por Pré-carga, Pós-carga e Contratilidade."
+          },
+          {
+            id: "bas_cardio_histo",
+            discipline: "Histologia",
+            name: "Histologia Cardiovascular",
+            pillars: ["Cardiomiócitos e Discos Intercalares", "Sistema Excito-Condutor", "Artérias Elásticas vs Musculares"],
+            easyQuestion: {
+              stem: "[Base Fácil · Histologia] Qual estrutura especializada une os cardiomiócitos permitindo acoplamento elétrico rápido entre células?",
+              options: [
+                "Junções comunicantes (Gap Junctions) nos discos intercalares",
+                "Hemidesmossomos na lâmina basal",
+                "Zônulas de oclusão apical",
+                "Placas motoras colinérgicas"
+              ],
+              correct: 0,
+              explanation: "Os discos intercalares contêm desmossomos (adesão mecânica) e junções gap/comunicantes (passagem de íons para contração sincicial)."
+            },
+            summary: "O miocárdio possui estriações transversais, núcleo central único ou duplo e discos intercalares ricos em conexinas."
+          }
+        ]
+      },
+      {
+        system: "🫁 Sistema Respiratório",
+        subjects: [
+          {
+            id: "bas_resp_anat",
+            discipline: "Anatomia",
+            name: "Anatomia Respiratória",
+            pillars: ["Árvore Brônquica e Segmentação", "Pleuras e Recessos", "Músculos da Ventilação"],
+            easyQuestion: {
+              stem: "[Base Fácil · Anatomia] Por que corpos estranhos aspirados alojam-se com maior frequência no brônquio principal direito?",
+              options: [
+                "Porque é mais curto, mais largo e mais verticalizado que o esquerdo.",
+                "Porque possui maior número de anéis cartilaginosos completos.",
+                "Porque o pulmão direito tem apenas dois lobos.",
+                "Porque não possui epitélio ciliado."
+              ],
+              correct: 0,
+              explanation: "O brônquio fonte direito segue quase em linha reta com a traqueia, facilitando a entrada de objetos aspirados."
+            },
+            summary: "Pulmão direito: 3 lobos (superior, médio, inferior) e 2 fissuras. Pulmão esquerdo: 2 lobos e língula."
+          },
+          {
+            id: "bas_resp_fisio",
+            discipline: "Fisiologia",
+            name: "Fisiologia Respiratória",
+            pillars: ["Mecânica Ventilatória e Surfactante", "Trocas Gasosas (Difusão)", "Curva de Dissociação da Hemoglobina"],
+            easyQuestion: {
+              stem: "[Base Fácil · Fisiologia] Qual célula alveolar sintetiza o surfactante pulmonar para reduzir a tensão superficial?",
+              options: [
+                "Pneumócito tipo II",
+                "Pneumócito tipo I",
+                "Macrófago alveolar",
+                "Célula caliciforme"
+              ],
+              correct: 0,
+              explanation: "Os pneumócitos tipo II produzem surfactante (rico em dipalmitoilfosfatidilcolina), evitando o colabamento alveolar na expiração."
+            },
+            summary: "Pneumócito tipo I realiza troca gasosa (95% da superfície); Pneumócito tipo II secreta surfactante e regenera o epitélio."
+          },
+          {
+            id: "bas_resp_histo",
+            discipline: "Histologia",
+            name: "Histologia Respiratória",
+            pillars: ["Epitélio Pseudoestratificado Ciliado", "Bronquíolos Terminais e Células de Clara", "Barreira Hematoaérea"],
+            easyQuestion: {
+              stem: "[Base Fácil · Histologia] Qual característica histológica diferencia um bronquíolo de um brônquio?",
+              options: [
+                "Ausência de cartilagem hialina e glândulas submucosas na parede do bronquíolo.",
+                "Presença de epitélio estratificado pavimentoso queratinizado.",
+                "Ausência completa de músculo liso.",
+                "Presença de anéis cartilaginosos em formato de C."
+              ],
+              correct: 0,
+              explanation: "Nos bronquíolos desaparecem a cartilagem e as glândulas, predominando músculo liso (músculo de Reisseisen) e células club (Clara)."
+            },
+            summary: "A porção condutora vai das fossas nasais até o bronquíolo terminal; a porção respiratória inicia-se no bronquíolo respiratório."
+          }
+        ]
+      },
+      {
+        system: "🫘 Sistema Renal & Urinário",
+        subjects: [
+          {
+            id: "bas_renal_anat",
+            discipline: "Anatomia",
+            name: "Anatomia Renal",
+            pillars: ["Córtex, Medula e Pirâmides Renais", "Pedículo Renal (V-A-P)", "Relações Retroperitoneais"],
+            easyQuestion: {
+              stem: "[Base Fácil · Anatomia] Qual a ordem das estruturas no hilo renal de anterior para posterior?",
+              options: [
+                "Veia renal, Artéria renal e Pelve renal (V-A-P).",
+                "Artéria renal, Veia renal e Ureter.",
+                "Pelve renal, Artéria renal e Veia renal.",
+                "Ureter, Veia renal e Artéria renal."
+              ],
+              correct: 0,
+              explanation: "Mnemônico clássico V-A-P: Veia mais anterior, Artéria intermediária e Pelve renal mais posterior."
+            },
+            summary: "Os rins são órgãos retroperitoneais; o rim direito situa-se ligeiramente mais baixo devido ao lobo direito do fígado."
+          },
+          {
+            id: "bas_renal_fisio",
+            discipline: "Fisiologia",
+            name: "Fisiologia Renal",
+            pillars: ["Filtração Glomerular", "Reabsorção Tubular (Túbulo Proximal e Alça)", "Ação da Aldosterona e ADH"],
+            easyQuestion: {
+              stem: "[Base Fácil · Fisiologia] Em qual segmento do néfron ocorre a maior parte da reabsorção obrigatória de água, sódio, glicose e aminoácidos?",
+              options: [
+                "Túbulo contorcido proximal",
+                "Ramo descendente fino da alça de Henle",
+                "Túbulo contorcido distal",
+                "Ducto coletor medular"
+              ],
+              correct: 0,
+              explanation: "O túbulo proximal reabsorve cerca de 65% do filtrado glomerular e 100% da glicose e aminoácidos em condições normais."
+            },
+            summary: "Aldosterona age no ducto coletor reabsorvendo Na⁺ e secretando K⁺/H⁺; ADH insere aquaporinas-2 no ducto coletor."
+          },
+          {
+            id: "bas_renal_histo",
+            discipline: "Histologia",
+            name: "Histologia Renal",
+            pillars: ["Corpúsculo Renal e Podócitos", "Borda em Escova Proximal", "Aparelho Justaglomerular"],
+            easyQuestion: {
+              stem: "[Base Fácil · Histologia] Quais células epiteliais viscerais envolvem os capilares glomerulares formando fendas de filtração?",
+              options: [
+                "Podócitos (com seus pedicelos)",
+                "Células mesangiais extraglomerulares",
+                "Células da mácula densa",
+                "Células principais"
+              ],
+              correct: 0,
+              explanation: "Os podócitos emitem prolongamentos primários e secundários (pedicelos) que se interdigitam sobre a membrana basal glomerular."
+            },
+            summary: "A barreira de filtração glomerular é composta por endotélio fenestrado, membrana basal glomerular e diafragma da fenda dos podócitos."
+          }
+        ]
+      }
+    ],
+    "Clínico": [
+      {
+        system: "🫀 Cardiologia & Pneumologia Clínica",
+        subjects: [
+          {
+            id: "cli_cardio_semio",
+            discipline: "Semiologia",
+            name: "Semiologia Cardiopulmonar",
+            pillars: ["Focos de Ausculta e Sopros", "Exame do Pulso Venoso Jugular", "Síndromes Pleuropulmonares"],
+            easyQuestion: {
+              stem: "[Base Fácil · Semiologia] Onde está localizado anatomicamente o foco tricúspide de ausculta cardíaca?",
+              options: [
+                "Base do apêndice xifoide (4º/5º espaço intercostal esquerdo junto ao esterno)",
+                "2º espaço intercostal direito na linha paraesternal",
+                "2º espaço intercostal esquerdo na linha paraesternal",
+                "5º espaço intercostal esquerdo na linha hemiclavicular"
+              ],
+              correct: 0,
+              explanation: "Foco tricúspide: base do apêndice xifoide; Mitral: 5º EIC esquerdo na LHC; Aórtico: 2º EIC direito; Pulmonar: 2º EIC esquerdo."
+            },
+            summary: "Sopros sistólicos ejetivos em foco aórtico sugerem estenose aórtica; sopros holossistólicos em foco mitral sugerem insuficiência mitral."
+          },
+          {
+            id: "cli_cardio_pato",
+            discipline: "Patologia",
+            name: "Fisiopatologia da IC e DAC",
+            pillars: ["Remodelamento Ventricular", "Aterosclerose e Placa Instável", "Edema Agudo de Pulmão"],
+            easyQuestion: {
+              stem: "[Base Fácil · Patologia] Qual peptídeo é liberado pelos ventrículos em resposta à sobrecarga de volume e estiramento miocárdico?",
+              options: [
+                "BNP / NT-proBNP (Peptídeo Natriurético Cerebral)",
+                "Troponina I ultrassensível",
+                "Renina plasmática",
+                "Endotelina-1"
+              ],
+              correct: 0,
+              explanation: "O BNP promove natriurese e vasodilatação compensatória, sendo excelente marcador diagnóstico e prognóstico de Insuficiência Cardíaca."
+            },
+            summary: "IC com fração de ejeção reduzida (ICFEr ≤ 40%) exige quadrupla terapia: IECA/BRA/INRA + Betabloqueador + Espironolactona + iSGLT2."
+          }
+        ]
+      },
+      {
+        system: "🧠 Neurologia & Endocrinologia Clínica",
+        subjects: [
+          {
+            id: "cli_neuro_semio",
+            discipline: "Semiologia",
+            name: "Semiologia Neurológica",
+            pillars: ["Pares Cranianos", "Síndrome Piramidal vs Extrapiramidal", "Sinais Meníngeos"],
+            easyQuestion: {
+              stem: "[Base Fácil · Semiologia] A presença de hiperreflexia, espasticidade e sinal de Babinski positivo indica lesão em qual via?",
+              options: [
+                "Neurônio Motor Superior (Via Piramidal / Corticoespinhal)",
+                "Neurônio Motor Inferior (Corno anterior da medula)",
+                "Junção neuromuscular",
+                "Cordão posterior da medula"
+              ],
+              correct: 0,
+              explanation: "Lesão do 1º neurônio motor libera os reflexos medulares, gerando espasticidade, hiperreflexia e sinal de Babinski."
+            },
+            summary: "1º Neurônio Motor: hipertonia elástica + hiperreflexia + Babinski. 2º Neurônio Motor: hipotonia + hiporreflexia + fasciculações."
+          }
+        ]
+      }
+    ],
+    "Internato": [
+      {
+        system: "👶 Pediatria & Neonatologia",
+        subjects: [
+          {
+            id: "int_ped_geral",
+            discipline: "Pediatria",
+            name: "Pediatria: Condutas & Medicações",
+            pillars: ["Condutas Clínicas e Puericultura", "Medicações e Cálculo de Doses", "Imunizações (PNI) e Reanimação Neonatal"],
+            easyQuestion: {
+              stem: "[Base Fácil · Pediatria] Na reanimação neonatal em sala de parto, qual é a conduta imediata para um recém-nascido a termo com boa vitalidade (chorando e tônus em flexão)?",
+              options: [
+                "Clampeamento oportuno do cordão (1 a 3 min), contato pele a pele e manutenção da normotermia.",
+                "Clampeamento imediato e ventilação com pressão positiva (VPP).",
+                "Aspiração rotineira de vias aéreas superiores com sonda.",
+                "Intubação orotraqueal profilática."
+              ],
+              correct: 0,
+              explanation: "RN ≥ 34 semanas respirando/chorando com bom tônus permanece junto à mãe (pele a pele) com clampeamento oportuno do cordão."
+            },
+            summary: "Pilares da Pediatria: Puericultura (crescimento/desenvolvimento), PNI, Aleitamento Materno exclusivo até 6 meses e doses ponderais (mg/kg/dia)."
+          }
+        ]
+      },
+      {
+        system: "🩺 Clínica Médica & Urgência",
+        subjects: [
+          {
+            id: "int_cm_geral",
+            discipline: "Clínica Médica",
+            name: "Clínica Médica: Protocolos & Prescrição",
+            pillars: ["Condutas em Emergência (Sepse, IAM, AVC)", "Prescrição Hospitalar e Antibioticoterapia", "Manejo de Crônicos Descompensados"],
+            easyQuestion: {
+              stem: "[Base Fácil · Clínica Médica] No pacote da 1ª hora da Sepse, qual conduta é mandatória junto à coleta de lactato e hemoculturas?",
+              options: [
+                "Administrar antimicrobiano intravenoso de amplo espectro e iniciar reposição volêmica com cristaloide (30 mL/kg se hipotensão ou lactato ≥ 4 mmol/L).",
+                "Aguardar o resultado final da hemocultura em 48h antes de iniciar antibiótico.",
+                "Iniciar corticoide em dose imunossupressora para todos os pacientes.",
+                "Realizar punção lombar antes da hidratação."
+              ],
+              correct: 0,
+              explanation: "Cada hora de atraso no antibiótico na sepse aumenta significativamente a mortalidade hospitalar."
+            },
+            summary: "Protocolo Sepse 1h: Lactato + 2 Hemoculturas + Antibiótico IV amplo espectro + Cristaloide 30 mL/kg se hipoperfusão."
+          }
+        ]
+      },
+      {
+        system: "🔪 Cirurgia Geral & Trauma",
+        subjects: [
+          {
+            id: "int_cir_geral",
+            discipline: "Cirurgia Geral",
+            name: "Cirurgia: Pré/Pós-Op & ATLS",
+            pillars: ["Condutas no Trauma (ABCDE do ATLS)", "Medicações Perioperatórias e Profilaxia", "Abdome Agudo Cirúrgico"],
+            easyQuestion: {
+              stem: "[Base Fácil · Cirurgia] Segundo o ATLS, qual é a primeira prioridade na avaliação primária de um politraumatizado?",
+              options: [
+                "A — Via aérea com proteção da coluna cervical.",
+                "B — Ventilação e oxigenação.",
+                "C — Circulação com controle de hemorragia.",
+                "D — Avaliação neurológica (Glasgow)."
+              ],
+              correct: 0,
+              explanation: "A sequência ABCDE prioriza aquilo que mata mais rápido: primeiro garantir via aérea pérvia estabilizando a coluna cervical."
+            },
+            summary: "ATLS: A (Via aérea + cervical), B (Respiração), C (Circulação + sangramento), D (Neurológico), E (Exposição + controle hipotermia)."
+          }
+        ]
+      },
+      {
+        system: "🤰 Ginecologia & Obstetrícia",
+        subjects: [
+          {
+            id: "int_go_geral",
+            discipline: "Ginecologia e Obstetrícia",
+            name: "GO: Pré-Natal, Parto & Condutas",
+            pillars: ["Condutas Obstétricas e Pré-Natal de Risco", "Medicações na Gestação e Sulfato de Magnésio", "Rastreamento Oncológico Ginecológico"],
+            easyQuestion: {
+              stem: "[Base Fácil · Obstetrícia] Qual é a droga de escolha para prevenção e tratamento das convulsões na Pré-Eclâmpsia grave e Eclâmpsia?",
+              options: [
+                "Sulfato de Magnésio (esquemas de Zuspan ou Pritchard)",
+                "Fenitoína intravenosa contínua",
+                "Diazepam intramuscular",
+                "Nifedipino sublingual"
+              ],
+              correct: 0,
+              explanation: "O Sulfato de Magnésio é o fármaco padrão-ouro para neuroproteção e prevenção/controle de crises eclâmpticas."
+            },
+            summary: "Na intoxicação por Sulfato de Magnésio (perda de reflexo patelar, FR < 12 irpm), o antídoto imediato é o Gluconato de Cálcio 10%."
+          }
+        ]
+      }
+    ]
+  };
+
+  /* =========================================================
+     ENFERMARIA: QUESTÕES SORTIDAS POR MATÉRIA (SEM INTERSECÇÃO ENTRE MATÉRIAS)
+  ========================================================= */
+  const enfermariaQuestionBank = {
+    "Anatomia": [
+      { level: "Fácil", system: "Cardiovascular", stem: "Qual valva cardíaca separa o átrio esquerdo do ventrículo esquerdo?", options: ["Valva Mitral (Bicúspide)", "Valva Tricúspide", "Valva Aórtica", "Valva Pulmonar"], correct: 0, exp: "A valva mitral possui duas cúspides e regula o fluxo do AE para o VE." },
+      { level: "Média", system: "Respiratório", stem: "Em qual nível vertebral ocorre a bifurcação da traqueia (carina) no adulto em decúbito dorsal?", options: ["Ângulo esternal (T4–T5)", "Manúbrio esternal (C7–T1)", "Processo xifoide (T9)", "Hiato aórtico (T12)"], correct: 0, exp: "A carina projeta-se na altura do ângulo de Louis (disco intervertebral T4–T5)." },
+      { level: "Difícil", system: "Renal", stem: "Por que a veia renal esquerda é mais longa e cruza anteriormente a aorta abdominal?", options: ["Porque a veia cava inferior situa-se à direita da linha média, fazendo a veia renal esquerda passar abaixo da artéria mesentérica superior.", "Porque o rim esquerdo é retroperitoneal e o direito é intraperitoneal.", "Porque a veia gonadal direita drena diretamente na veia renal esquerda.", "Porque não há fáscia de Gerota à esquerda."], correct: 0, exp: "A veia renal esquerda passa na pinça aortomesentérica (entre a aorta e a AMS) até alcançar a VCI." }
+    ],
+    "Fisiologia": [
+      { level: "Fácil", system: "Cardiovascular", stem: "Qual estrutura marca o início normal da despolarização elétrica do coração?", options: ["Nó Sinoatrial (SA)", "Nó Atrioventricular (AV)", "Feixe de His", "Fibras de Purkinje"], correct: 0, exp: "O nó SA possui a maior taxa de despolarização espontânea (60–100 bpm)." },
+      { level: "Média", system: "Respiratório", stem: "O desvio da curva de dissociação da oxi-hemoglobina para a DIREITA (efeito Bohr) provoca:", options: ["Maior liberação de O₂ para os tecidos periféricos (redução da afinidade da Hb pelo O₂).", "Aumento da afinidade da hemoglobina pelo O₂ nos capilares.", "Bloqueio da ligação do 2,3-BPG.", "Alcalose respiratória aguda."], correct: 0, exp: "Aumento de H⁺ (queda do pH), CO₂, temperatura e 2,3-BPG desviam a curva para a direita, facilitando a entrega tecidual de O₂." },
+      { level: "Difícil", system: "Renal", stem: "Como os diuréticos de alça (furosemida) abolem o gradiente osmótico medular renal?", options: ["Inibindo o cotransportador Na⁺-K⁺-2Cl⁻ (NKCC2) no ramo ascendente espesso da alça de Henle.", "Bloqueando canais ENaC no túbulo proximal.", "Estimulando a secreção de renina pela mácula densa sem alterar o transporte de NaCl.", "Aumentando a permeabilidade à água no ramo ascendente espesso."], correct: 0, exp: "O ramo ascendente espesso é impermeável à água e bombeia solutos via NKCC2 para gerar a hiperosmolaridade medular." }
+    ],
+    "Histologia": [
+      { level: "Fácil", system: "Cardiovascular", stem: "Qual túnica vascular é mais desenvolvida nas artérias musculares de médio calibre?", options: ["Túnica média (rica em células musculares lisas)", "Túnica íntima", "Túnica adventícia", "Membrana limitante externa"], correct: 0, exp: "Artérias musculares possuem túnica média espessa de músculo liso para regular o fluxo regional." },
+      { level: "Média", system: "Respiratório", stem: "Qual é a função das células Club (antigas células de Clara) nos bronquíolos terminais?", options: ["Secretar proteínas surfactantes locais, detoxificar xenobióticos e atuar como células-tronco bronquiolares.", "Produzir muco espesso em grande volume.", "Conduzir impulsos nervosos simpáticos.", "Fagocitar hemácias extravasadas."], correct: 0, exp: "As células Club protegem o epitélio bronquiolar e regeneram células ciliadas." },
+      { level: "Difícil", system: "Renal", stem: "Qual componente histológico da mácula densa atua como quimiorreceptor tubular?", options: ["Células cilíndricas altas e justapostas da parede do túbulo reto distal que detectam a concentração luminal de NaCl.", "Células musculares lisas modificadas da arteríola eferente.", "Fibroblastos intersticiais produtores de eritropoetina.", "Células endoteliais fenestradas da vasa recta."], correct: 0, exp: "A mácula densa monitora o NaCl tubular e regula o feedback tubuloglomerular e a liberação de renina." }
+    ],
+    "Pediatria": [
+      { level: "Fácil", system: "Puericultura & PNI", stem: "Qual vacina é administrada ao nascer junto com a BCG na maternidade?", options: ["Vacina Hepatite B (recombinante)", "Pentavalente", "Tríplice Viral", "Pneumocócica 10-valente"], correct: 0, exp: "Ao nascer aplicam-se BCG (dose única) e Hepatite B (primeira dose)." },
+      { level: "Média", system: "Condutas Clínicas", stem: "Lactente de 8 meses com febre há 3 dias que desaparece subitamente, surgindo exantema maculopapular róseo iniciando no tronco. Qual o diagnóstico?", options: ["Exantema Súbito (Roséola Infantil — HHV-6)", "Sarampo", "Escarlatina", "Rubéola"], correct: 0, exp: "Febre alta por 3-4 dias que cessa em crise seguida de exantema no tronco é clássica do Exantema Súbito." },
+      { level: "Difícil", system: "Medicações & Doses", stem: "Na crise asmática moderada em criança, qual é a conduta medicamentosa inicial de primeira linha na sala de emergência?", options: ["Beta-2 agonista de curta duração (Salbutamol inalatório) + Corticoide sistêmico precoce (Prednisolona/Prednisona).", "Aminofilina endovenosa em bolus.", "Antibioticoterapia empírica com azitromicina.", "Nebulização isolada com solução hipertônica."], correct: 0, exp: "Salbutamol inalatório em doses repetidas na 1ª hora associado a corticoide sistêmico reduz hospitalizações." }
+    ]
+  };
+
+  /* =========================================================
+     UTI: BANCO DE PROVAS OFICIAIS ENAMED, RESIDÊNCIAS E SIMULADOS AUTORAIS
+  ========================================================= */
+  const utiExamsDatabase = [
+    {
+      id: "enamed_2025",
+      category: "ENAMED",
+      title: "ENAMED 2025 — Edição Oficial Nacional",
+      durationMinutes: 240,
+      questionsCount: 100,
+      badge: "ENAMED · INEP",
+      desc: "Prova integral do Exame Nacional de Avaliação Médica com casos clínicos interdisciplinares.",
+      questions: [
+        {
+          area: "Clínica Médica + Fisiologia",
+          stem: "Homem, 64 anos, hipertenso e diabético, chega ao PS com dor torácica opressiva há 40 min irradiada para MSE. ECG mostra supradesnivelamento do segmento ST em V1 a V4. Qual artéria está ocluída e qual a conduta imediata?",
+          options: [
+            "Artéria Descendente Anterior (ADA); dupla antiagregação (AAS + Clopidogrel/Ticagrelor) e terapia de reperfusão imediata (angioplastia primária).",
+            "Artéria Coronária Direita; apenas observação e seriação de troponina em 6h.",
+            "Artéria Circunflexa; contraindicação absoluta a antiagregantes.",
+            "Tronco da Coronária Esquerda; iniciar trombólise mesmo se angioplastia disponível em 30 min."
+          ],
+          correct: 0,
+          exp: "Supra de ST em V1–V4 indica IAM com supra anterior extenso por oclusão da ADA. Tempo é músculo: reperfusão imediata."
+        },
+        {
+          area: "Pediatria + Infectologia",
+          stem: "Criança de 3 anos com febre alta, odinofagia, língua em framboesa e exantema micropapular áspero ('pele em lixa') com sinal de Pastia e Filatov. Qual o agente e tratamento de escolha?",
+          options: [
+            "Streptococcus pyogenes (Estreptococo beta-hemolítico do grupo A); Penicilina Benzatina ou Amoxicilina.",
+            "Parvovírus B19; tratamento apenas sintomático.",
+            "Staphylococcus aureus; Vancomicina oral.",
+            "Vírus Epstein-Barr; Aciclovir."
+          ],
+          correct: 0,
+          exp: "Quadro clássico de Escarlatina causada por toxinas eritrogênicas do S. pyogenes. Tratamento com penicilina previne febre reumática."
+        }
+      ]
+    },
+    {
+      id: "enamed_2024",
+      category: "ENAMED",
+      title: "ENAMED 2024 — Caderno Completo",
+      durationMinutes: 240,
+      questionsCount: 100,
+      badge: "ENAMED · INEP",
+      desc: "Simulação cronometrada da edição 2024 abrangendo as 5 grandes áreas médicas.",
+      questions: [
+        {
+          area: "Ginecologia e Obstetrícia",
+          stem: "Gestante de 32 semanas apresenta PA 160x110 mmHg, cefaleia intensa, escotomas cintilantes e proteinúria 3+. Qual a conduta imediata prioritária?",
+          options: [
+            "Iniciar Sulfato de Magnésio IV (dose de ataque + manutenção) e anti-hipertensivo de ação rápida (Hidralazina IV ou Nifedipino VO).",
+            "Prescrever repouso domiciliar e retorno em 7 dias.",
+            "Iniciar IECA endovenoso imediatamente.",
+            "Aguardar trabalho de parto espontâneo sem medicação."
+          ],
+          correct: 0,
+          exp: "Pré-eclâmpsia com sinais de gravidade (iminência de eclâmpsia): prevenir convulsão com MgSO4 e controlar pico hipertensivo."
+        }
+      ]
+    },
+    {
+      id: "res_foco_2025",
+      category: "RESIDENCIA",
+      title: "Prova de Residência R1 — Banca Foco (ENARE / USP / PSU)",
+      durationMinutes: 180,
+      questionsCount: 80,
+      badge: "RESIDÊNCIA R1",
+      desc: "Questões de alto nível de raciocínio clínico e conduta cirúrgica/ambulatorial.",
+      questions: [
+        {
+          area: "Cirurgia Geral + Anatomia",
+          stem: "Paciente vítima de trauma contuso abdominal apresenta hipotensão refratária e FAST positivo no espaço hepatorrenal (espaço de Morison). Qual a conduta?",
+          options: [
+            "Laparotomia exploradora imediata.",
+            "Tomografia computadorizada de abdome com contraste antes de qualquer medida.",
+            "Alta hospitalar com analgesia.",
+            "Colonoscopia de urgência."
+          ],
+          correct: 0,
+          exp: "Instabilidade hemodinâmica + líquido livre abdominal (FAST positivo) no trauma fechado é indicação formal de laparotomia exploradora."
+        }
+      ]
+    },
+    {
+      id: "autoral_adaptativo",
+      category: "AUTORAL",
+      title: "Simulado Autoral Hospital Escola · Baseado nas suas Lacunas",
+      durationMinutes: 90,
+      questionsCount: 30,
+      badge: "SIMULADO AUTORAL",
+      desc: "Gerado automaticamente cruzando suas matérias da Sala Vermelha e Amarela com questões estilo ENAMED.",
+      questions: [
+        {
+          area: "Cardiologia + Fisiologia Renal",
+          stem: "Paciente com IC descompensada em uso de furosemida desenvolve hipocalemia e alcalose metabólica. Qual mecanismo explica esse distúrbio eletrolítico?",
+          options: [
+            "Maior oferta de Na⁺ ao ducto coletor estimula a reabsorção via ENaC e aumenta a secreção de K⁺ e H⁺ mediada pela aldosterona.",
+            "Inibição direta da aldosterona pela furosemida.",
+            "Retenção de potássio no túbulo proximal.",
+            "Bloqueio da anidrase carbônica."
+          ],
+          correct: 0,
+          exp: "Os diuréticos de alça aumentam o aporte distal de Na⁺ e ativam o SRAA, elevando a excreção urinária de K⁺ e H⁺."
+        }
+      ]
+    }
+  ];
+
+  /* =========================================================
+     APPLICATION STATE
+  ========================================================= */
+  let pillarScores = {};
+  const _sp=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return(v&&typeof v==="object")||typeof v==="number"?v:d}catch(e){return d}};
+  let userProfile = _sp("he_ios_profile_v3",null);
+  if(userProfile&&typeof userProfile==="object"){for(const f of["name","university","semester","examFocus"])userProfile[f]=String(userProfile[f]??"").replace(/[<>]/g,"");}else{userProfile=null}
+  let subjectStats = _sp("he_ios_subject_stats",{});if(Array.isArray(subjectStats))subjectStats={};
+  let studentXP = Number(localStorage.getItem("he_ios_xp_v3")) || 1420;if(!isFinite(studentXP))studentXP=1420;
+
+  let activeCycle = "Básico";
+  let activeSubjectId = "bas_cardio_anat";
+  let selectedGraphPointIdx = 2; // Default 7d node
+  let psRoomFilter = "all";
+
+  let leftCollapsed = false;
+  let rightState = "normal"; // "collapsed" | "normal" | "expanded" | "full"
+
+  // PS Study state
+  let psChosenOpt = null, psSubmitted = false;
+
+  // Enfermaria state
+  let currentEnfList = [], enfIdx = 0, enfChosen = null, enfSubmitted = false;
+
+  // UTI Timer & Exam state
+  let utiTimerInterval = null, utiSecondsLeft = 0, activeUtiExam = null, utiQIdx = 0, utiChosen = null, utiSubmitted = false, utiScore = 0;
+
+  function detectCycle(semesterStr) {
+    const num = parseInt(semesterStr) || 3;
+    if (num <= 4) return "Básico";
+    if (num <= 8) return "Clínico";
+    return "Internato";
+  }
+
+  function getAllSubjectsFlat() {
+    const list = [];
+    Object.keys(curriculumData).forEach(cycle => {
+      curriculumData[cycle].forEach(sys => {
+        sys.subjects.forEach(sub => {
+          list.push({ ...sub, cycle, system: sys.system });
+        });
+      });
+    });
+    return list;
+  }
+
+  function getSubjectById(id) {
+    return getAllSubjectsFlat().find(s => s.id === id) || getAllSubjectsFlat()[0];
+  }
+
+  function ensureSubjectStat(sub) {
+    if (!subjectStats[sub.id]) {
+      // Map onboarding pillar score if available
+      let baseScore = 6;
+      if (userProfile && userProfile.pillarScores) {
+        const vals = Object.values(userProfile.pillarScores);
+        if (vals.length) {
+          const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+          baseScore = avg;
+        }
+      }
+      const retention = baseScore * 10;
+      subjectStats[sub.id] = {
+        score10: baseScore,
+        retention: retention,
+        reviewsCount: 1,
+        nextInterval: baseScore <= 5 ? "24h" : (baseScore <= 8 ? "7d" : "15d"),
+        curvePoints: [
+          { label: "D0 (Aula)", val: 100, date: "Concluído", note: "Contato inicial com a teoria" },
+          { label: "24h", val: Math.max(45, retention - 8), date: "Revisão 1", note: "Consolidação imediata pós-PS" },
+          { label: "7d", val: retention, date: "Atual", note: "Estabilidade verificada na Enfermaria" },
+          { label: "15d", val: Math.min(96, retention + 7), date: "Programada", note: "Manutenção de médio prazo" },
+          { label: "30d", val: Math.min(98, retention + 12), date: "Meta Alta", note: "Memória de longo prazo consolidada" }
+        ]
+      };
+    }
+    return subjectStats[sub.id];
+  }
+
+  function saveSubjectStats() {
+    localStorage.setItem("he_ios_subject_stats", JSON.stringify(subjectStats));
+  }
+
+  /* =========================================================
+     PANEL LAYOUT CONTROLS (LEFT COLLAPSE + RIGHT EXPAND/FULL)
+  ========================================================= */
+  function updateShellLayout() {
+    const shell = document.getElementById("mainShell");
+    shell.classList.toggle("left-collapsed", leftCollapsed);
+    shell.classList.toggle("right-collapsed", rightState === "collapsed");
+    shell.classList.toggle("right-expanded", rightState === "expanded");
+    shell.classList.toggle("right-full", rightState === "full");
+
+    document.getElementById("btnToggleLeft").classList.toggle("active-state", !leftCollapsed);
+    document.getElementById("btnToggleRight").classList.toggle("active-state", rightState !== "collapsed");
+    document.getElementById("btnToggleCinema").classList.toggle("focus-active", leftCollapsed && rightState === "collapsed");
+  }
+
+  function toggleLeftSidebar() {
+    leftCollapsed = !leftCollapsed;
+    updateShellLayout();
+  }
+
+  function toggleRightSidebar() {
+    rightState = rightState === "collapsed" ? "normal" : "collapsed";
+    updateShellLayout();
+  }
+
+  function cycleRightMonitorSize() {
+    if (rightState === "normal") {
+      rightState = "expanded";
+      showToast("📊 Monitor de Revisão ampliado para análise");
+    } else if (rightState === "expanded") {
+      rightState = "full";
+      showToast("📈 Monitor de Revisão em tela ampla");
+    } else {
+      rightState = "normal";
+      showToast("Monitor restaurado ao tamanho padrão");
+    }
+    updateShellLayout();
+  }
+
+  function toggleCinemaFocus() {
+    const shouldFocus = !(leftCollapsed && rightState === "collapsed");
+    leftCollapsed = shouldFocus;
+    rightState = shouldFocus ? "collapsed" : "normal";
+    updateShellLayout();
+    showToast(shouldFocus ? "Modo Foco ativado" : "Painéis restaurados");
+  }
+
+  /* =========================================================
+     LEFT SIDEBAR TREE: CICLOS -> SISTEMAS -> MATÉRIAS & PILARES
+  ========================================================= */
+  function selectCycle(cycleName) {
+    activeCycle = cycleName;
+    document.querySelectorAll(".cycle-tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cycle === cycleName);
+    });
+    renderSystemsTree();
+  }
+
+  function renderSystemsTree() {
+    const container = document.getElementById("systemsTreeContainer");
+    const systems = curriculumData[activeCycle] || [];
+
+    container.innerHTML = systems.map((sys, sIdx) => {
+      const hasSelected = sys.subjects.some(sub => sub.id === activeSubjectId);
+      const isOpen = hasSelected || sIdx === 0;
+
+      const subjectsHtml = sys.subjects.map(sub => {
+        const st = ensureSubjectStat(sub);
+        const dotColor = st.score10 <= 5 ? "var(--ios-red)" : (st.score10 <= 8 ? "var(--ios-amber)" : "var(--ios-green)");
+        const isSelected = sub.id === activeSubjectId;
+        return `
+          <button class="subject-leaf ${isSelected ? 'selected' : ''}" onclick="selectSubject('${sub.id}')">
+            <div class="subj-top">
+              <span>${sub.name}</span>
+              <span class="subj-dot" style="background:${dotColor};" title="Retenção: ${st.retention}%"></span>
+            </div>
+            <div class="subj-pillars">${sub.pillars.join(" · ")}</div>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="system-block ${isOpen ? 'open' : ''}">
+          <button class="system-header" onclick="this.parentElement.classList.toggle('open')">
+            <span>${sys.system}</span>
+            <span class="system-chevron">▶</span>
+          </button>
+          <div class="system-subjects">${subjectsHtml}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectSubject(subjectId) {
+    activeSubjectId = subjectId;
+    psChosenOpt = null;
+    psSubmitted = false;
+    const sub = getSubjectById(subjectId);
+    activeCycle = sub.cycle;
+    document.querySelectorAll(".cycle-tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.cycle === activeCycle);
+    });
+
+    document.getElementById("activeSubjectChip").textContent = `📌 ${sub.cycle} · ${sub.name}`;
+    renderSystemsTree();
+    renderProntoSocorro();
+    renderRightSpacedGraph();
+  }
+
+  /* =========================================================
+     ALA 1: PRONTO-SOCORRO (SALAS VERMELHA, AMARELA E VERDE)
+  ========================================================= */
+  function filterPSRoom(room) {
+    psRoomFilter = room;
+    renderProntoSocorro();
+  }
+
+  function renderProntoSocorro() {
+    const allSubs = getAllSubjectsFlat();
+    let redCount = 0, amberCount = 0, greenCount = 0;
+
+    allSubs.forEach(sub => {
+      const st = ensureSubjectStat(sub);
+      if (st.score10 <= 5) redCount++;
+      else if (st.score10 <= 8) amberCount++;
+      else greenCount++;
+    });
+
+    document.getElementById("psRedCount").textContent = redCount;
+    document.getElementById("psAmberCount").textContent = amberCount;
+    document.getElementById("psGreenCount").textContent = greenCount;
+    document.getElementById("pillPS").textContent = redCount + amberCount;
+
+    // Active Subject Base Building Station
+    const sub = getSubjectById(activeSubjectId);
+    const st = ensureSubjectStat(sub);
+    const roomBadge = st.score10 <= 5
+      ? `<span class="badge badge-red">🚨 Sala Vermelha · Construção de Base Calma</span>`
+      : st.score10 <= 8
+      ? `<span class="badge badge-amber">⚠️ Sala Amarela · Consolidação Teórica</span>`
+      : `<span class="badge badge-green">✅ Sala Verde · Base Estabilizada</span>`;
+
+    const q = sub.easyQuestion;
+    const optionsHtml = q.options.map((opt, idx) => {
+      let cls = "opt-item";
+      if (!psSubmitted && psChosenOpt === idx) cls += " selected";
+      if (psSubmitted) {
+        if (idx === q.correct) cls += " correct";
+        else if (psChosenOpt === idx && idx !== q.correct) cls += " wrong";
+      }
+      return `<div class="${cls}" onclick="choosePsOption(${idx})"><div class="opt-letter">${String.fromCharCode(65 + idx)}</div><div style="font-size:13.5px;">${opt}</div></div>`;
+    }).join("");
+
+    document.getElementById("psActiveStudyCard").innerHTML = `
+      <div class="card-header">
+        <div>
+          ${roomBadge}
+          <h3 class="card-title" style="margin-top:6px;">${sub.name} (${sub.system})</h3>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
+            <strong>Pilares da Matéria:</strong> ${sub.pillars.join(" • ")}
+          </div>
+        </div>
+        <button class="btn btn-outline" style="font-size:12px;" onclick="cycleRightMonitorSize()">📈 Ampliar Gráfico da Matéria</button>
+      </div>
+
+      <div style="background:rgba(0,122,255,0.08); border:1px solid rgba(0,122,255,0.2); border-radius:13px; padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.5;">
+        <strong>📖 Resumo de Base (Estudo Calmo):</strong> ${sub.summary}
+      </div>
+
+      <p style="font-size:14.5px; font-weight:650; margin-bottom:12px;">${q.stem}</p>
+      <div>${optionsHtml}</div>
+
+      ${!psSubmitted ? `
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:12px; color:var(--text-secondary);">Foco do Pronto-Socorro: compreender o conceito sem pressa.</span>
+          <button class="btn btn-primary" onclick="submitPsQuestion()">Verificar Conceito →</button>
+        </div>
+      ` : `
+        <div style="margin-top:12px; padding:14px; border-radius:13px; background:rgba(255,255,255,0.78); border:1px solid #fff;">
+          <div style="font-weight:700; font-size:13.5px; margin-bottom:4px;">
+            ${psChosenOpt === q.correct ? '✅ Excelente! Base estabilizada (+35 XP e +10% retenção na matéria).' : '💊 Sem pressa! Revise a explicação abaixo para fortalecer a base:'}
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">${q.explanation}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="psChosenOpt=null; psSubmitted=false; renderProntoSocorro();">Refazer Questão de Base</button>
+            <button class="btn btn-emerald" onclick="goToEnfermariaForSubject('${sub.discipline}')">Avançar para Enfermaria (${sub.discipline}) →</button>
+          </div>
+        </div>
+      `}
+    `;
+
+    // Rooms List
+    const filtered = allSubs.filter(s => {
+      const stItem = ensureSubjectStat(s);
+      if (psRoomFilter === "red") return stItem.score10 <= 5;
+      if (psRoomFilter === "amber") return stItem.score10 >= 6 && stItem.score10 <= 8;
+      if (psRoomFilter === "green") return stItem.score10 >= 9;
+      return true;
+    });
+
+    document.getElementById("psRoomsList").innerHTML = filtered.map(s => {
+      const stItem = ensureSubjectStat(s);
+      const bCls = stItem.score10 <= 5 ? "badge-red" : (stItem.score10 <= 8 ? "badge-amber" : "badge-green");
+      const rTxt = stItem.score10 <= 5 ? "🚨 Sala Vermelha" : (stItem.score10 <= 8 ? "⚠️ Sala Amarela" : "✅ Sala Verde");
+      return `
+        <div class="case-row">
+          <div class="case-info">
+            <h4>${s.name}</h4>
+            <div class="case-meta">
+              <span class="badge ${bCls}">${rTxt}</span>
+              <span>Ciclo ${s.cycle} · ${s.system}</span>
+              <span>• Retenção: <strong>${stItem.retention}%</strong></span>
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="selectSubject('${s.id}')">Estudar Base →</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function choosePsOption(idx) {
+    if (!psSubmitted) {
+      psChosenOpt = idx;
+      renderProntoSocorro();
+    }
+  }
+
+  function submitPsQuestion() {
+    if (psChosenOpt === null) {
+      showToast("⚠️ Selecione uma alternativa para verificar.");
+      return;
+    }
+    psSubmitted = true;
+    const sub = getSubjectById(activeSubjectId);
+    const st = ensureSubjectStat(sub);
+    if (psChosenOpt === sub.easyQuestion.correct) {
+      addXP(35);
+      st.score10 = Math.min(10, st.score10 + 1);
+      st.retention = Math.min(98, st.retention + 10);
+      st.curvePoints[2].val = st.retention;
+      st.nextInterval = st.score10 <= 5 ? "24h" : (st.score10 <= 8 ? "7d" : "15d");
+      saveSubjectStats();
+    }
+    renderSystemsTree();
+    renderProntoSocorro();
+    renderRightSpacedGraph();
+  }
+
+  function goToEnfermariaForSubject(discipline) {
+    const sel = document.getElementById("enfDisciplineSelect");
+    if ([...sel.options].some(o => o.value === discipline)) {
+      sel.value = discipline;
+    }
+    switchView("enfermaria");
+  }
+
+  /* =========================================================
+     ALA 2: ENFERMARIA (LISTAS SORTIDAS DA MATÉRIA - FÁCIL/MÉDIA/DIFÍCIL)
+  ========================================================= */
+  function generateEnfermariaList() {
+    const disc = document.getElementById("enfDisciplineSelect").value;
+    const pool = enfermariaQuestionBank[disc] || enfermariaQuestionBank["Anatomia"];
+    // Shuffle intra-discipline questions across systems
+    currentEnfList = (a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})([...pool]);
+    enfIdx = 0;
+    enfChosen = null;
+    enfSubmitted = false;
+    renderEnfermariaQuestion();
+  }
+
+  function renderEnfermariaQuestion() {
+    if (!currentEnfList.length) generateEnfermariaList();
+    const disc = document.getElementById("enfDisciplineSelect").value;
+    const q = currentEnfList[enfIdx];
+    const lvlBadge = q.level === "Fácil" ? "badge-green" : (q.level === "Média" ? "badge-amber" : "badge-red");
+
+    const optsHtml = q.options.map((opt, idx) => {
+      let cls = "opt-item";
+      if (!enfSubmitted && enfChosen === idx) cls += " selected";
+      if (enfSubmitted) {
+        if (idx === q.correct) cls += " correct";
+        else if (enfChosen === idx && idx !== q.correct) cls += " wrong";
+      }
+      return `<div class="${cls}" onclick="chooseEnfOpt(${idx})"><div class="opt-letter">${String.fromCharCode(65 + idx)}</div><div style="font-size:13.5px;">${opt}</div></div>`;
+    }).join("");
+
+    document.getElementById("enfermariaQuizBox").innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="badge badge-blue">Matéria Isolada: ${disc}</span>
+          <span class="badge ${lvlBadge}">Dificuldade: ${q.level}</span>
+          <span class="badge badge-purple">Sistema Sorteado: ${q.system}</span>
+        </div>
+        <span style="font-size:12px; font-weight:600; color:var(--text-secondary);">Questão ${enfIdx + 1} de ${currentEnfList.length}</span>
+      </div>
+      <p style="font-size:15px; font-weight:650; margin-bottom:14px;">${q.stem}</p>
+      <div>${optsHtml}</div>
+      ${!enfSubmitted ? `
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="submitEnfQuestion()">Responder Questão →</button>
+        </div>
+      ` : `
+        <div style="margin-top:14px; padding:14px; border-radius:14px; background:rgba(255,255,255,0.82); border:1px solid #fff;">
+          <div style="font-weight:700; font-size:14px; margin-bottom:5px;">
+            ${enfChosen === q.correct ? '✅ Acertou! (+40 XP)' : '❌ Resposta Incorreta'}
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">${q.exp}</p>
+          <button class="btn btn-primary" onclick="nextEnfQuestion()">Próxima Questão da Lista →</button>
+        </div>
+      `}
+    `;
+  }
+
+  function chooseEnfOpt(idx) { if (!enfSubmitted) { enfChosen = idx; renderEnfermariaQuestion(); } }
+  function submitEnfQuestion() {
+    if (enfChosen === null) { showToast("⚠️ Selecione uma alternativa."); return; }
+    enfSubmitted = true;
+    if (enfChosen === currentEnfList[enfIdx].correct) addXP(40);
+    renderEnfermariaQuestion();
+  }
+  function nextEnfQuestion() {
+    enfIdx = (enfIdx + 1) % currentEnfList.length;
+    enfChosen = null; enfSubmitted = false;
+    renderEnfermariaQuestion();
+  }
+
+  /* =========================================================
+     ALA 3: UTI (SIMULADOS ENAMED / RESIDÊNCIA / AUTORAIS + TIMER)
+  ========================================================= */
+  function renderUtiCatalog() {
+    const filter = document.getElementById("utiFilterSelect").value;
+    const focusName = userProfile?.examFocus || "ENAMED / INEP";
+    const list = utiExamsDatabase.filter(ex => filter === "ALL" || ex.category === filter);
+
+    document.getElementById("utiExamsList").innerHTML = list.map(ex => {
+      const badgeCls = ex.category === "ENAMED" ? "badge-blue" : (ex.category === "RESIDENCIA" ? "badge-purple" : "badge-green");
+      const titleDisplay = ex.category === "RESIDENCIA" ? `Prova de Residência · Foco: ${focusName}` : ex.title;
+      return `
+        <div class="case-row">
+          <div class="case-info">
+            <h4>${titleDisplay}</h4>
+            <div class="case-meta">
+              <span class="badge ${badgeCls}">${ex.badge}</span>
+              <span>⏱️ Tempo oficial: <strong>${Math.floor(ex.durationMinutes / 60)}h ${ex.durationMinutes % 60 > 0 ? (ex.durationMinutes % 60) + 'min' : ''}</strong></span>
+              <span>• ${ex.questionsCount} questões</span>
+            </div>
+            <p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">${ex.desc}</p>
+          </div>
+          <button class="btn btn-primary" onclick="startUtiExam('${ex.id}')">Iniciar Prova com Timer →</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function formatSecondsToClock(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  }
+
+  function startUtiExam(examId) {
+    activeUtiExam = utiExamsDatabase.find(e => e.id === examId);
+    if (!activeUtiExam) return;
+
+    utiSecondsLeft = activeUtiExam.durationMinutes * 60;
+    utiQIdx = 0; utiChosen = null; utiSubmitted = false; utiScore = 0;
+
+    document.getElementById("utiExamCatalog").classList.add("hidden");
+    document.getElementById("utiActiveExamArea").classList.remove("hidden");
+    document.getElementById("utiExamBadge").textContent = activeUtiExam.badge;
+    document.getElementById("utiExamTitle").textContent = activeUtiExam.title;
+
+    const clockEl = document.getElementById("utiClockDisplay");
+    clockEl.classList.remove("danger");
+    clockEl.textContent = formatSecondsToClock(utiSecondsLeft);
+
+    clearInterval(utiTimerInterval);
+    utiTimerInterval = setInterval(() => {
+      utiSecondsLeft--;
+      if (utiSecondsLeft <= 300) clockEl.classList.add("danger");
+      if (utiSecondsLeft <= 0) {
+        clearInterval(utiTimerInterval);
+        finishUtiExam();
+        return;
+      }
+      clockEl.textContent = formatSecondsToClock(utiSecondsLeft);
+    }, 1000);
+
+    renderUtiQuestion();
+  }
+
+  function renderUtiQuestion() {
+    const q = activeUtiExam.questions[utiQIdx];
+    const optsHtml = q.options.map((opt, idx) => {
+      let cls = "opt-item";
+      if (!utiSubmitted && utiChosen === idx) cls += " selected";
+      if (utiSubmitted) {
+        if (idx === q.correct) cls += " correct";
+        else if (utiChosen === idx && idx !== q.correct) cls += " wrong";
+      }
+      return `<div class="${cls}" onclick="chooseUtiOpt(${idx})"><div class="opt-letter">${String.fromCharCode(65 + idx)}</div><div style="font-size:13.5px;">${opt}</div></div>`;
+    }).join("");
+
+    document.getElementById("utiExamQuestionBox").innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <span class="badge badge-purple">Interdisciplinar: ${q.area}</span>
+        <span style="font-size:12px; font-weight:600;">Questão ${utiQIdx + 1} de ${activeUtiExam.questions.length} (Amostra Cronometrada)</span>
+      </div>
+      <p style="font-size:15px; font-weight:650; margin-bottom:14px;">${q.stem}</p>
+      <div>${optsHtml}</div>
+      ${!utiSubmitted ? `
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="submitUtiQuestion()">Confirmar Resposta →</button>
+        </div>
+      ` : `
+        <div style="margin-top:14px; padding:14px; border-radius:14px; background:rgba(255,255,255,0.85); border:1px solid #fff;">
+          <div style="font-weight:700; font-size:14px; margin-bottom:5px;">
+            ${utiChosen === q.correct ? '✅ Resposta Correta!' : '❌ Resposta Incorreta'}
+          </div>
+          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">${q.exp}</p>
+          <button class="btn btn-primary" onclick="nextUtiQuestion()">
+            ${utiQIdx + 1 < activeUtiExam.questions.length ? 'Próxima Questão →' : 'Finalizar Simulado →'}
+          </button>
+        </div>
+      `}
+    `;
+  }
+
+  function chooseUtiOpt(idx) { if (!utiSubmitted) { utiChosen = idx; renderUtiQuestion(); } }
+  function submitUtiQuestion() {
+    if (utiChosen === null) { showToast("⚠️ Marque uma alternativa."); return; }
+    utiSubmitted = true;
+    if (utiChosen === activeUtiExam.questions[utiQIdx].correct) utiScore++;
+    renderUtiQuestion();
+  }
+  function nextUtiQuestion() {
+    if (utiQIdx + 1 < activeUtiExam.questions.length) {
+      utiQIdx++; utiChosen = null; utiSubmitted = false; renderUtiQuestion();
+    } else {
+      finishUtiExam();
+    }
+  }
+
+  function finishUtiExam() {
+    clearInterval(utiTimerInterval);
+    const total = activeUtiExam ? activeUtiExam.questions.length : 1;
+    const gained = utiScore * 60 + 25;
+    addXP(gained);
+    document.getElementById("utiActiveExamArea").classList.add("hidden");
+    document.getElementById("utiExamCatalog").classList.remove("hidden");
+    showToast(`🏁 Prova encerrada! Acertos: ${utiScore}/${total} (+${gained} XP)`);
+  }
+
+  /* =========================================================
+     ZONA 3: INTERACTIVE CLICKABLE SPACED REPETITION GRAPH (PER SUBJECT)
+  ========================================================= */
+  function renderRightSpacedGraph() {
+    const sub = getSubjectById(activeSubjectId);
+    const st = ensureSubjectStat(sub);
+
+    document.getElementById("graphCycleTag").textContent = `CICLO ${sub.cycle.toUpperCase()} · ${sub.system.replace(/^[^\s]+\s/, "").toUpperCase()}`;
+    document.getElementById("graphSubjectTitle").textContent = sub.name;
+    document.getElementById("graphPillarsSub").textContent = `Pilares: ${sub.pillars.join(" · ")}`;
+    document.getElementById("graphRetentionPct").textContent = `${st.retention}%`;
+
+    const svg = document.getElementById("interactiveCurveSvg");
+    const coords = [
+      { x: 24, y: 120 - (st.curvePoints[0].val * 0.95) },
+      { x: 102, y: 120 - (st.curvePoints[1].val * 0.95) },
+      { x: 180, y: 120 - (st.curvePoints[2].val * 0.95) },
+      { x: 258, y: 120 - (st.curvePoints[3].val * 0.95) },
+      { x: 336, y: 120 - (st.curvePoints[4].val * 0.95) }
+    ];
+
+    const polyPoints = coords.map(c => `${c.x},${c.y.toFixed(1)}`).join(" ");
+    const areaPoints = `24,122 ${polyPoints} 336,122`;
+
+    const nodesHtml = coords.map((c, idx) => {
+      const pt = st.curvePoints[idx];
+      const isSelected = idx === selectedGraphPointIdx;
+      const fillCol = isSelected ? "#34C759" : "#007AFF";
+      const radius = isSelected ? 6.5 : 4.5;
+      return `
+        <g class="graph-node" onclick="selectGraphNode(${idx})">
+          <circle cx="${c.x}" cy="${c.y.toFixed(1)}" r="${radius}" fill="${fillCol}" stroke="#FFFFFF" stroke-width="2" />
+          <text x="${c.x}" y="135" font-size="9.5" font-weight="${isSelected ? '700' : '500'}" fill="${isSelected ? '#007AFF' : '#475569'}" text-anchor="middle">${pt.label}</text>
+          <text x="${c.x}" y="${(c.y - 9).toFixed(1)}" font-size="9" font-weight="700" fill="#0B1220" text-anchor="middle">${pt.val}%</text>
+        </g>
+      `;
+    }).join("");
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#007AFF" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#007AFF" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
+      <line x1="16" y1="122" x2="344" y2="122" stroke="rgba(15,23,42,0.12)" stroke-width="1" />
+      <line x1="16" y1="38" x2="344" y2="38" stroke="rgba(52,199,89,0.45)" stroke-dasharray="3,3" stroke-width="1" />
+      <text x="344" y="34" font-size="8.5" fill="#15803D" text-anchor="end">Meta 85%</text>
+      <!-- Curva natural sem revisão -->
+      <path d="M 24 25 Q 115 95, 336 116" fill="none" stroke="rgba(255,59,48,0.45)" stroke-width="1.6" stroke-dasharray="4,3" />
+      <!-- Área e linha de retenção espaçada da matéria -->
+      <polygon points="${areaPoints}" fill="url(#areaGrad)" />
+      <polyline points="${polyPoints}" fill="none" stroke="#007AFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      ${nodesHtml}
+    `;
+
+    // Inspector of clicked point
+    const activePt = st.curvePoints[selectedGraphPointIdx];
+    document.getElementById("graphNodeInspector").innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong>📍 Ponto Selecionado: ${activePt.label} (${activePt.date})</strong>
+        <span class="badge badge-blue">Retenção: ${activePt.val}%</span>
+      </div>
+      <div style="color:var(--text-secondary); font-size:11.5px;">${activePt.note}</div>
+    `;
+
+    // Expanded Analytics Cards (Visible when Right Monitor is Expanded)
+    document.getElementById("expandedAnalyticsGrid").innerHTML = `
+      <div class="mini-stat-box">
+        <div style="font-size:10.5px; color:var(--text-secondary); font-weight:700;">SALA NO PRONTO-SOCORRO</div>
+        <div style="font-size:16px; font-weight:800; margin-top:4px; color:${st.score10 <= 5 ? 'var(--ios-red)' : st.score10 <= 8 ? '#D97706' : '#15803D'}">
+          ${st.score10 <= 5 ? '🚨 Sala Vermelha' : st.score10 <= 8 ? '⚠️ Sala Amarela' : '✅ Sala Verde'}
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">Nota de Domínio: ${st.score10}/10</div>
+      </div>
+      <div class="mini-stat-box">
+        <div style="font-size:10.5px; color:var(--text-secondary); font-weight:700;">PRÓXIMO INTERVALO</div>
+        <div style="font-size:16px; font-weight:800; margin-top:4px; color:var(--ios-blue);">${st.nextInterval}</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">Revisões feitas: ${st.reviewsCount}</div>
+      </div>
+      <div class="mini-stat-box">
+        <div style="font-size:10.5px; color:var(--text-secondary); font-weight:700;">PILARES AVALIADOS</div>
+        <div style="font-size:12px; font-weight:650; margin-top:4px;">${sub.pillars.length} eixos ativos</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">${sub.discipline}</div>
+      </div>
+    `;
+
+    // Queue of subjects in current cycle
+    const cycleSubjects = getAllSubjectsFlat().filter(s => s.cycle === sub.cycle);
+    document.getElementById("rightQueueList").innerHTML = cycleSubjects.map(item => {
+      const itemSt = ensureSubjectStat(item);
+      const col = itemSt.score10 <= 5 ? "var(--ios-red)" : (itemSt.score10 <= 8 ? "#D97706" : "#15803D");
+      return `
+        <div class="queue-item" onclick="selectSubject('${item.id}')">
+          <div class="queue-top">
+            <span>${item.name}</span>
+            <span style="color:${col}">${itemSt.nextInterval}</span>
+          </div>
+          <div class="queue-sub">
+            <span>${item.system.replace(/^[^\s]+\s/, "")}</span>
+            <span>Retenção: ${itemSt.retention}%</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function selectGraphNode(idx) {
+    selectedGraphPointIdx = idx;
+    renderRightSpacedGraph();
+  }
+
+  function registerSubjectReview() {
+    const sub = getSubjectById(activeSubjectId);
+    const st = ensureSubjectStat(sub);
+    st.reviewsCount += 1;
+    st.score10 = Math.min(10, st.score10 + 1);
+    st.retention = Math.min(98, st.retention + 6);
+    st.curvePoints[selectedGraphPointIdx].val = Math.min(99, st.curvePoints[selectedGraphPointIdx].val + 6);
+    st.nextInterval = st.score10 <= 5 ? "24h" : (st.score10 <= 8 ? "7d" : "30d");
+    saveSubjectStats();
+    addXP(25);
+    renderSystemsTree();
+    renderProntoSocorro();
+    renderRightSpacedGraph();
+    showToast(`✅ Revisão registrada em ${sub.name} (+25 XP)`);
+  }
+
+  /* =========================================================
+     ONBOARDING & BOOT FLOW
+  ========================================================= */
+  function openOnboarding() {
+    const ov = document.getElementById("onboardingOverlay");
+    ov.classList.remove("hidden", "closing");
+    document.getElementById("obStep1").classList.remove("hidden");
+    document.getElementById("obStep2").classList.add("hidden");
+    document.getElementById("dot1").classList.add("active");
+    document.getElementById("dot2").classList.remove("active");
+    renderOnboardingPillars();
+  }
+
+  function reopenOnboarding() {
+    if (userProfile) {
+      document.getElementById("obName").value = userProfile.name;
+      document.getElementById("obUniversity").value = userProfile.university;
+      document.getElementById("obSemester").value = userProfile.semester;
+      document.getElementById("obExamFocus").value = userProfile.examFocus || "ENAMED / INEP";
+    }
+    openOnboarding();
+  }
+
+  function goOnboardingStep2() {
+    const name = document.getElementById("obName").value.replace(/[<>]/g,"").trim();
+    const uni = document.getElementById("obUniversity").value.replace(/[<>]/g,"").trim();
+    if (!name || !uni) {
+      showToast("⚠️ Preencha seu nome e faculdade.");
+      return;
+    }
+    document.getElementById("obStep1").classList.add("hidden");
+    document.getElementById("obStep2").classList.remove("hidden");
+    document.getElementById("dot1").classList.remove("active");
+    document.getElementById("dot2").classList.add("active");
+    renderOnboardingPillars();
+  }
+
+  function backOnboardingStep1() {
+    document.getElementById("obStep2").classList.add("hidden");
+    document.getElementById("obStep1").classList.remove("hidden");
+    document.getElementById("dot2").classList.remove("active");
+    document.getElementById("dot1").classList.add("active");
+  }
+
+  function renderOnboardingPillars() {
+    const sem = document.getElementById("obSemester").value;
+    const cycle = detectCycle(sem);
+    document.getElementById("obCycleLabel").textContent = `Calibração Inicial · Ciclo ${cycle} (${sem})`;
+
+    const subjectsInCycle = getAllSubjectsFlat().filter(s => s.cycle === cycle);
+    document.getElementById("pillarsScaleContainer").innerHTML = subjectsInCycle.map(sub => {
+      const val = pillarScores[sub.id] !== undefined ? pillarScores[sub.id] : null;
+      let tag = `<span class="pillar-status-tag" style="background:rgba(15,23,42,0.06); color:#64748B;">Nota 0–10</span>`;
+      if (val !== null) {
+        if (val <= 5) tag = `<span class="pillar-status-tag badge-red">🚨 Sala Vermelha (${val}/10)</span>`;
+        else if (val <= 8) tag = `<span class="pillar-status-tag badge-amber">⚠️ Sala Amarela (${val}/10)</span>`;
+        else tag = `<span class="pillar-status-tag badge-green">✅ Sala Verde (${val}/10)</span>`;
+      }
+      let circles = "";
+      for (let i = 0; i <= 10; i++) {
+        let cls = "", icon = "";
+        if (val === i) {
+          if (i <= 5) { cls = "active-pill"; icon = "💊"; }
+          else if (i <= 8) { cls = "active-coat"; icon = "🥼"; }
+          else { cls = "active-steth"; icon = "🩺"; }
+        }
+        circles += `<div class="scale-node ${cls}" onclick="setPillarScore('${sub.id}', ${i})"><span class="scale-num">${i}</span><span class="scale-morph">${icon}</span></div>`;
+      }
+      return `
+        <div class="pillar-rating-card">
+          <div class="pillar-top">
+            <span class="pillar-name">${sub.name} <small style="color:var(--text-muted); font-weight:500;">(${sub.system})</small></span>
+            ${tag}
+          </div>
+          <div class="scale-row">${circles}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function setPillarScore(subId, score) {
+    pillarScores[subId] = score;
+    renderOnboardingPillars();
+  }
+
+  function finishOnboardingAndBoot() {
+    const sem = document.getElementById("obSemester").value;
+    const cycle = detectCycle(sem);
+
+    userProfile = {
+      name: document.getElementById("obName").value.replace(/[<>]/g,"").trim(),
+      university: document.getElementById("obUniversity").value.replace(/[<>]/g,"").trim(),
+      semester: sem,
+      cycle: cycle,
+      examFocus: document.getElementById("obExamFocus").value,
+      pillarScores: { ...pillarScores }
+    };
+
+    // Apply calibrated scores to subjectStats
+    getAllSubjectsFlat().forEach(sub => {
+      const s = pillarScores[sub.id] !== undefined ? pillarScores[sub.id] : 6;
+      const ret = s * 10;
+      subjectStats[sub.id] = {
+        score10: s,
+        retention: ret,
+        reviewsCount: 1,
+        nextInterval: s <= 5 ? "24h" : (s <= 8 ? "7d" : "15d"),
+        curvePoints: [
+          { label: "D0 (Aula)", val: 100, date: "Concluído", note: "Base teórica inicial" },
+          { label: "24h", val: Math.max(45, ret - 8), date: "Revisão 1", note: "Revisão rápida pós-PS" },
+          { label: "7d", val: ret, date: "Atual", note: "Nível calibrado na triagem" },
+          { label: "15d", val: Math.min(96, ret + 7), date: "Programada", note: "Consolidação na Enfermaria" },
+          { label: "30d", val: Math.min(98, ret + 12), date: "Meta Alta", note: "Pronto para simulados UTI" }
+        ]
+      };
+    });
+
+    localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
+    saveSubjectStats();
+
+    activeCycle = cycle;
+    const firstSub = getAllSubjectsFlat().find(s => s.cycle === cycle);
+    if (firstSub) activeSubjectId = firstSub.id;
+
+    const shell = document.getElementById("mainShell");
+    shell.classList.add("boot-standby");
+    initFullAppUI();
+
+    const ov = document.getElementById("onboardingOverlay");
+    ov.classList.add("closing");
+    runIphoneBootSequence(userProfile.name, cycle, sem);
+    setTimeout(() => ov.classList.add("hidden"), 550);
+  }
+
+  function runIphoneBootSequence(studentName, cycle, sem) {
+    const boot = document.getElementById("iosBootScreen");
+    const logo = document.getElementById("bootLogo");
+    const fill = document.getElementById("bootFill");
+    const status = document.getElementById("bootStatusText");
+    const loaderSlot = document.getElementById("bootLoaderSlot");
+    const helloSlot = document.getElementById("bootHelloSlot");
+    const shell = document.getElementById("mainShell");
+
+    boot.classList.remove("unlocking");
+    logo.classList.remove("ascend");
+    loaderSlot.className = "boot-flow-slot slot-visible";
+    helloSlot.className = "boot-flow-slot slot-waiting";
+    fill.style.width = "0%";
+    status.textContent = "Iniciando Med OS...";
+
+    requestAnimationFrame(() => {
+      boot.classList.add("active");
+      requestAnimationFrame(() => { fill.style.width = "40%"; });
+    });
+
+    setTimeout(() => {
+      fill.style.width = "100%";
+      status.textContent = `Organizando Alas do Ciclo ${cycle}...`;
+    }, 650);
+
+    setTimeout(() => {
+      const firstName = studentName.replace(/^(Acad\.|Dr\.|Dra\.)\s*/i, "").split(" ")[0];
+      document.getElementById("bootGreeting").textContent = `Olá, ${firstName}.`;
+      document.getElementById("bootSubGreeting").textContent = `Pronto-Socorro, Enfermaria e UTI prontos · ${sem}`;
+      logo.classList.add("ascend");
+      loaderSlot.className = "boot-flow-slot slot-collapsed";
+      setTimeout(() => { helloSlot.className = "boot-flow-slot slot-visible"; }, 280);
+    }, 1350);
+
+    setTimeout(() => {
+      boot.classList.add("unlocking");
+      shell.classList.remove("boot-standby");
+      setTimeout(() => { boot.classList.remove("active", "unlocking"); }, 850);
+    }, 2800);
+  }
+
+  /* =========================================================
+     NAVIGATION & PROFILE SYNC
+  ========================================================= */
+  function switchView(viewId) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+    const target = document.getElementById('view-' + viewId);
+    target.classList.remove('hidden');
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+
+    const meta = {
+      ps: ["PRONTO-SOCORRO · CONSTRUÇÃO DE BASE TEÓRICA", "Pronto-Socorro: Salas de Estabilização", "Construa sua base teórica com calma: questões específicas e diretas por matéria."],
+      enfermaria: ["ENFERMARIA · LISTAS SORTIDAS POR MATÉRIA", "Enfermaria: Treino de Fixação", "Listas sortidas dentro da mesma matéria (Fácil, Média e Difícil) sem misturar disciplinas."],
+      uti: ["UTI · ALTA PERFORMANCE E ESTRATÉGIA", "UTI: Provas Oficiais ENAMED, Residências & Simulados", "Treine tempo real com cronômetro oficial e simulados autorais adaptativos."],
+      perfil: ["CRACHÁ ACADÊMICO", "Meu Perfil & Foco de Prova", "Configure sua faculdade, período e banca foco de residência."]
+    };
+    document.getElementById('sectorCrumb').textContent = meta[viewId][0];
+    document.getElementById('pageTitle').textContent = meta[viewId][1];
+    document.getElementById('pageSubtitle').textContent = meta[viewId][2];
+
+    if (viewId === "ps") renderProntoSocorro();
+    if (viewId === "enfermaria") renderEnfermariaQuestion();
+    if (viewId === "uti") renderUtiCatalog();
+  }
+
+  function addXP(pts) {
+    studentXP += pts;
+    localStorage.setItem("he_ios_xp_v3", studentXP);
+    const pct = Math.min(98, Math.round(62 + (studentXP - 1420) / 45));
+    document.getElementById("xpText").textContent = `${pct}% · ${studentXP.toLocaleString("pt-BR")} XP`;
+    document.getElementById("xpFill").style.width = `${pct}%`;
+  }
+
+  function applyProfileToUI() {
+    if (!userProfile) return;
+    const clean = userProfile.name.replace(/^(Acad\.|Dr\.|Dra\.)\s*/i, "").trim();
+    const parts = clean.split(" ");
+    const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : clean.slice(0, 2).toUpperCase();
+
+    document.getElementById("sidebarAvatar").textContent = initials;
+    document.getElementById("sidebarName").textContent = userProfile.name;
+    document.getElementById("sidebarInst").textContent = `${userProfile.university} · ${userProfile.semester}`;
+    document.getElementById("rankBadge").textContent = `FOCO: ${userProfile.examFocus || "ENAMED"}`;
+
+    document.getElementById("inpName").value = userProfile.name;
+    document.getElementById("inpUniversity").value = userProfile.university;
+    document.getElementById("inpSemester").value = userProfile.semester;
+    document.getElementById("inpExamFocus").value = userProfile.examFocus || "ENAMED / INEP";
+    addXP(0);
+  }
+
+  function saveProfileData() {
+    userProfile.name = document.getElementById("inpName").value.replace(/[<>]/g,"").trim() || userProfile.name;
+    userProfile.university = document.getElementById("inpUniversity").value.replace(/[<>]/g,"").trim();
+    userProfile.semester = document.getElementById("inpSemester").value;
+    userProfile.cycle = detectCycle(userProfile.semester);
+    userProfile.examFocus = document.getElementById("inpExamFocus").value;
+    localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
+    applyProfileToUI();
+    renderUtiCatalog();
+    showToast("Perfil atualizado!");
+  }
+
+  function resetAllStorage() {
+    localStorage.removeItem("he_ios_profile_v3");
+    localStorage.removeItem("he_ios_subject_stats");
+    localStorage.removeItem("he_ios_xp_v3");
+    pillarScores = {};
+    subjectStats = {};
+    userProfile = null;
+    openOnboarding();
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    document.getElementById("toastMsg").textContent = msg;
+    box.classList.remove("hidden");
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => box.classList.add("hidden"), 2500);
+  }
+
+  function initFullAppUI() {
+    applyProfileToUI();
+    selectCycle(activeCycle);
+    selectSubject(activeSubjectId);
+    renderUtiCatalog();
+  }
+
+  if (!userProfile) {
+    openOnboarding();
+  } else {
+    activeCycle = userProfile.cycle || "Básico";
+    const firstSub = getAllSubjectsFlat().find(s => s.cycle === activeCycle);
+    if (firstSub) activeSubjectId = firstSub.id;
+    initFullAppUI();
+  }
+</script>
+
+<script>
+/* =========================================================
+   CAMADA v4 — SRS real, caderno de erros, modo prova, backup
+========================================================= */
+const KEYS4={meta:"he_v4_meta",errs:"he_v4_errors",exam:"he_v4_exam"};
+const DAY4=864e5, IV4=[1,3,7,15,30,60];
+const H$=id=>document.getElementById(id);
+const esc4=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const Store4={
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){showToast("⚠️ Não foi possível salvar. Exporte um backup no Perfil.");return false}}
+};
+const day4=(t=Date.now())=>new Date(t).toLocaleDateString("sv-SE");
+let M4=Object.assign({streak:0,last:"",days:{},goal:20},Store4.get(KEYS4.meta,{}));
+if(typeof M4.days!=="object"||!M4.days)M4.days={};
+let ERR4=Store4.get(KEYS4.errs,[]);if(!Array.isArray(ERR4))ERR4=[];
+let saveM4=()=>Store4.set(KEYS4.meta,M4), saveE4=()=>Store4.set(KEYS4.errs,ERR4.slice(-300));
+
+function bump4(n=1){
+  const t=day4();M4.days[t]=(M4.days[t]||0)+n;
+  if(M4.last!==t){M4.streak=M4.last===day4(Date.now()-DAY4)?M4.streak+1:1;M4.last=t}
+  const ks=Object.keys(M4.days).sort();while(ks.length>60)delete M4.days[ks.shift()];
+  saveM4();renderToday4();
+}
+function logErr4(o){
+  const id=[...o.stem].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)+"";
+  let e=ERR4.find(x=>x.id===id);
+  if(e){e.n++;e.streak=0}else{ERR4.push(Object.assign({id,n:1,streak:0,seen:0},o))}
+  saveE4();
+}
+
+/* ---- Repetição espaçada real (datas de vencimento) ---- */
+const _ens4=ensureSubjectStat;
+ensureSubjectStat=function(sub){
+  const st=_ens4(sub);
+  if(!st.due){st.due=Date.now()+(st.score10<=5?0:st.score10<=8?2*DAY4:7*DAY4);st.ease=2.3;st.step=st.score10<=5?0:2}
+  return st;
+};
+function srs4(id,ok){
+  const st=subjectStats[id];if(!st)return;
+  if(ok){st.step=Math.min(IV4.length-1,(st.step||0)+1);st.ease=Math.min(3,(st.ease||2.3)+.05)}
+  else{st.step=0;st.ease=Math.max(1.3,(st.ease||2.3)-.2);st.score10=Math.max(1,st.score10-1);st.retention=Math.max(20,st.retention-8)}
+  const d=Math.max(1,Math.round(IV4[st.step]*st.ease/2.3));
+  st.due=Date.now()+d*DAY4;st.nextInterval=d+"d";saveSubjectStats();
+}
+const dueList4=()=>getAllSubjectsFlat().filter(s=>ensureSubjectStat(s).due<=Date.now()).sort((a,b)=>subjectStats[a.id].score10-subjectStats[b.id].score10);
+
+const _sps4=submitPsQuestion;
+submitPsQuestion=function(){
+  if(psChosenOpt===null||psSubmitted)return _sps4();
+  const sub=getSubjectById(activeSubjectId),q=sub.easyQuestion,ok=psChosenOpt===q.correct;
+  _sps4();srs4(sub.id,ok);track5(sub.id,ok);bump4();
+  if(!ok)logErr4({mine:psChosenOpt,src:"Pronto-Socorro",area:sub.name,stem:q.stem,opts:q.options,correct:q.correct,exp:q.explanation});
+  renderSystemsTree();renderRightSpacedGraph();
+};
+const _ses4=submitEnfQuestion;
+submitEnfQuestion=function(){
+  if(enfChosen===null||enfSubmitted)return _ses4();
+  const q=currentEnfList[enfIdx],ok=enfChosen===q.correct;
+  _ses4();trackEnf5(q,ok);bump4();
+  if(!ok)logErr4({mine:enfChosen,src:"Enfermaria",area:H$("enfDisciplineSelect").value+" · "+q.system,stem:q.stem,opts:q.options,correct:q.correct,exp:q.explanation||q.exp||""});
+};
+
+/* ---- Plantão de hoje (PS) ---- */
+function setGoal4(v){M4.goal=Number(v)||20;saveM4();renderToday4()}
+function renderToday4(){
+  const el=H$("todayCard");if(!el)return;
+  const done=M4.days[day4()]||0,pct=Math.min(100,Math.round(done/M4.goal*100)),due=dueList4();
+  const streak=(M4.last===day4()||M4.last===day4(Date.now()-DAY4))?M4.streak:0;
+  el.innerHTML=`
+   <div class="card-header"><div><span class="badge badge-blue">PLANTÃO DE HOJE</span>
+    <h3 class="card-title" style="margin-top:6px">${due.length?due.length+" matéria(s) vencida(s) para revisar":"Fila em dia 🎉"}</h3></div>
+    <strong>🔥 ${streak} dia(s) seguidos</strong></div>
+   <div style="font-size:12px;color:var(--text-secondary);margin-bottom:5px">Meta diária: ${done}/${M4.goal} questões
+    <select class="form-select" style="width:auto;display:inline-block;padding:2px 8px;font-size:12px;margin-left:6px" onchange="setGoal4(this.value)">${[10,20,40,60].map(n=>`<option ${n===M4.goal?"selected":""}>${n}</option>`).join("")}</select></div>
+   <div class="xp-bar" style="margin-bottom:12px"><div class="xp-fill" style="width:${pct}%"></div></div>
+   ${due.slice(0,3).map(s=>`<div class="case-row"><div class="case-info"><h4>${esc4(s.name)}</h4><div class="case-meta"><span>Retenção ${subjectStats[s.id].retention}% · nota ${subjectStats[s.id].score10}/10</span></div></div><button class="btn btn-outline" onclick="selectSubject('${s.id}')">Revisar →</button></div>`).join("")}
+   <div style="margin-top:10px"><button class="btn btn-primary" onclick="switchView('erros')">📓 Caderno de Erros (${ERR4.length})</button></div>`;
+}
+const _rps4=renderProntoSocorro;
+renderProntoSocorro=function(){_rps4();renderToday4()};
+
+/* ---- Retenção global real no crachá ---- */
+const _ax4=addXP;
+addXP=function(p){
+  _ax4(p);
+  const all=getAllSubjectsFlat(),avg=Math.round(all.reduce((s,x)=>s+ensureSubjectStat(x).retention,0)/all.length);
+  H$("xpText").textContent=`${avg}% · ${studentXP.toLocaleString("pt-BR")} XP`;H$("xpFill").style.width=avg+"%";
+};
+
+/* ---- Caderno de Erros ---- */
+let eId=null,eSel=null,eDone=false;
+function renderErros(){
+  const box=H$("trainBox")||H$("errosBox");
+  if(!ERR4.length){box.innerHTML=`<div class="card"><h3 class="card-title">📓 Caderno de Erros vazio</h3><p style="font-size:13px;color:var(--text-secondary);margin-top:6px">Toda questão errada no PS, Enfermaria ou UTI entra aqui automaticamente. Acerte 2 vezes seguidas para ela sair.</p></div>`;return}
+  let pool=ERR4.filter(x=>!window.eF5||(x.concepts||[]).includes(window.eF5));if(!pool.length){window.eF5=null;pool=ERR4}const e=pool.find(x=>x.id===eId)||[...pool].sort((a,b)=>a.seen-b.seen)[0];eId=e.id;
+  box.innerHTML=`<div class="card"><div class="card-header"><div><span class="badge badge-red">${esc4(e.src)} · ${esc4(e.area)}</span>
+   <h3 class="card-title" style="margin-top:6px">Treino de erros · ${ERR4.length} no caderno</h3>
+   <p style="font-size:12px;color:var(--text-secondary)">Errada ${e.n}× · acertos seguidos: ${e.streak}/2</p></div></div>
+   <p style="font-size:14.5px;font-weight:650;margin-bottom:12px">${esc4(e.stem)}</p>
+   ${e.opts.map((o,i)=>`<div class="opt-item ${eDone?(i===e.correct?"correct":(i===eSel?"wrong":"")):(i===eSel?"selected":"")}" onclick="errPick(${i})"><div class="opt-letter">${"ABCDE"[i]}</div><div style="font-size:13.5px">${esc4(o)}</div></div>`).join("")}
+   ${eDone?`<div style="margin-top:12px;padding:14px;border-radius:13px;background:rgba(255,255,255,.8)"><b>${eSel===e.correct?"✅ Acertou":"❌ Errou"}</b><p style="font-size:13px;color:var(--text-secondary);margin:6px 0 10px">${esc4(e.exp)}</p><button class="btn btn-primary" onclick="errNext()">Próxima →</button></div>`:""}</div>`;
+}
+function errPick(i){
+  if(!H$("view-erros")||H$("view-erros").classList.contains("hidden")||eDone)return;
+  const e=ERR4.find(x=>x.id===eId);if(!e||i>=e.opts.length)return;
+  eSel=i;eDone=true;e.seen=Date.now();
+  if(i===e.correct){e.streak++;if(e.streak>=2){ERR4=ERR4.filter(x=>x!==e);showToast("🎓 Questão dominada e removida do caderno")}}else{e.streak=0;e.n++}
+  saveE4();bump4();renderErros();
+}
+function errNext(){eId=null;eSel=null;eDone=false;renderErros()}
+
+/* ---- Navegação: nova ala "Erros" ---- */
+const _sv4=switchView;
+switchView=function(v){
+  if(v!=="erros")return _sv4(v);
+  document.querySelectorAll(".view-section").forEach(x=>x.classList.add("hidden"));
+  H$("view-erros").classList.remove("hidden");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="erros"));
+  H$("sectorCrumb").textContent="PRONTUÁRIO · REVISÃO DE ERROS";
+  H$("pageTitle").textContent="Caderno de Erros";
+  H$("pageSubtitle").textContent="Seus erros reais, repetidos até virarem acerto.";
+  eId=null;eSel=null;eDone=false;renderErros();
+};
+
+/* ---- UTI: modo prova real (sem gabarito até o fim, navegação, marcação, retomada) ---- */
+let utiAns=[],utiFlag=[],utiEnd=0,lastReport4="";
+const persist4=()=>Store4.set(KEYS4.exam,{id:activeUtiExam.id,ans:utiAns,flag:utiFlag,end:utiEnd,q:utiQIdx});
+function tick4(){
+  utiSecondsLeft=Math.max(0,Math.round((utiEnd-Date.now())/1000));
+  const c=H$("utiClockDisplay");c.textContent=formatSecondsToClock(utiSecondsLeft);c.classList.toggle("danger",utiSecondsLeft<=300);
+  if(utiSecondsLeft<=0)finishUtiExam();
+}
+function startUtiExam(id,resume){
+  activeUtiExam=utiExamsDatabase.find(e=>e.id===id);if(!activeUtiExam)return;
+  const n=activeUtiExam.questions.length;lastReport4="";
+  if(resume){const s=Store4.get(KEYS4.exam,{});utiAns=s.ans;utiFlag=s.flag;utiEnd=s.end;utiQIdx=s.q||0}
+  else{utiAns=Array(n).fill(null);utiFlag=Array(n).fill(false);utiEnd=Date.now()+activeUtiExam.durationMinutes*6e4;utiQIdx=0}
+  persist4();
+  H$("utiExamCatalog").classList.add("hidden");H$("utiActiveExamArea").classList.remove("hidden");
+  H$("utiExamBadge").textContent=activeUtiExam.badge;H$("utiExamTitle").textContent=activeUtiExam.title;
+  clearInterval(utiTimerInterval);tick4();utiTimerInterval=setInterval(tick4,1000);renderUtiQuestion();
+}
+function resumeUti4(){const s=Store4.get(KEYS4.exam,null);if(s)startUtiExam(s.id,true)}
+function gotoUti(i){utiQIdx=i;persist4();renderUtiQuestion()}
+function flagUti(){utiFlag[utiQIdx]=!utiFlag[utiQIdx];persist4();renderUtiQuestion()}
+function renderUtiQuestion(){
+  const q=activeUtiExam.questions[utiQIdx],n=activeUtiExam.questions.length;
+  H$("utiExamQuestionBox").innerHTML=`
+   <div class="qdots">${utiAns.map((a,i)=>`<button class="qdot ${a!==null?"ans":""} ${utiFlag[i]?"flag":""} ${i===utiQIdx?"cur":""}" onclick="gotoUti(${i})">${i+1}</button>`).join("")}</div>
+   <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span class="badge badge-purple">${esc4(q.area)}</span>
+    <span style="font-size:12px;font-weight:600">Questão ${utiQIdx+1} de ${n} · ${utiAns.filter(a=>a!==null).length} respondidas</span></div>
+   <p style="font-size:15px;font-weight:650;margin-bottom:14px">${esc4(q.stem)}</p>
+   ${q.options.map((o,i)=>`<div class="opt-item ${utiAns[utiQIdx]===i?"selected":""}" onclick="chooseUtiOpt(${i})"><div class="opt-letter">${"ABCDE"[i]}</div><div style="font-size:13.5px">${esc4(o)}</div></div>`).join("")}
+   <div style="margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-outline" ${utiQIdx?"":"disabled"} onclick="gotoUti(${utiQIdx-1})">← Anterior</button>
+    <button class="btn btn-outline" onclick="flagUti()">${utiFlag[utiQIdx]?"🚩 Desmarcar":"🏳️ Marcar p/ revisar"}</button>
+    <button class="btn btn-primary" onclick="nextUtiQuestion()">${utiQIdx+1<n?"Próxima →":"Finalizar →"}</button></div>`;
+}
+function chooseUtiOpt(i){if(i<activeUtiExam.questions[utiQIdx].options.length){utiAns[utiQIdx]=i;persist4();renderUtiQuestion()}}
+function submitUtiQuestion(){nextUtiQuestion()}
+function nextUtiQuestion(){utiQIdx+1<activeUtiExam.questions.length?gotoUti(utiQIdx+1):finishUtiExam()}
+function finishUtiExam(){
+  if(!activeUtiExam||!utiEnd)return;
+  const qs=activeUtiExam.questions,blank=utiAns.filter(a=>a===null).length;
+  if(utiSecondsLeft>0&&blank&&!confirm(`${blank} questão(ões) em branco. Encerrar e corrigir?`))return;
+  clearInterval(utiTimerInterval);
+  let ok=0;const by={},wrong=[];
+  qs.forEach((q,i)=>{
+    const hit=utiAns[i]===q.correct,a=by[q.area]=by[q.area]||{t:0,h:0};a.t++;
+    if(hit){ok++;a.h++}else{wrong.push(i);logErr4({mine:utiAns[i],src:"UTI",area:q.area,stem:q.stem,opts:q.options,correct:q.correct,exp:q.exp})}
+  });
+  const total=qs.length,pct=Math.round(ok/total*100),used=activeUtiExam.durationMinutes*60-utiSecondsLeft,gain=ok*60+25;
+  utiScore=ok;addXP(gain);bump4(total-blank);
+  lastReport4=`<div class="rep4 card" style="margin-bottom:12px"><div class="card-header"><h3 class="card-title">🏁 Resultado · ${esc4(activeUtiExam.title)}</h3><button class="btn btn-outline" onclick="lastReport4='';renderUtiCatalog()">Fechar</button></div>
+   <div class="t4-grid"><div class="t4-box"><b>${ok}/${total}</b><span>Acertos (${pct}%)</span></div><div class="t4-box"><b>${blank}</b><span>Em branco</span></div>
+   <div class="t4-box"><b>${Math.floor(used/60)} min</b><span>Tempo usado</span></div><div class="t4-box"><b>+${gain}</b><span>XP</span></div></div>
+   <table>${Object.entries(by).map(([k,v])=>`<tr><td>${esc4(k)}</td><td><b>${v.h}/${v.t}</b></td></tr>`).join("")}</table>
+   ${wrong.length?`<details open><summary>Revisão das ${wrong.length} erradas/em branco (já no Caderno de Erros)</summary>${wrong.map(i=>{const q=qs[i];return`<p style="margin:8px 0"><b>${esc4(q.stem)}</b><br>✅ ${esc4(q.options[q.correct])}<br><span style="color:var(--text-secondary)">${esc4(q.exp)}</span></p>`}).join("")}</details>`:""}</div>`;
+  try{localStorage.removeItem(KEYS4.exam)}catch(e){}
+  utiEnd=0;activeUtiExam=null;
+  H$("utiActiveExamArea").classList.add("hidden");H$("utiExamCatalog").classList.remove("hidden");renderUtiCatalog();
+}
+const _ruc4=renderUtiCatalog;
+renderUtiCatalog=function(){
+  _ruc4();let h=lastReport4;const s=Store4.get(KEYS4.exam,null);
+  if(!h&&s&&s.end>Date.now()&&utiExamsDatabase.some(e=>e.id===s.id))h=`<div class="case-row"><div class="case-info"><h4>⏳ Prova em andamento</h4><div class="case-meta"><span>Seu cronômetro continua correndo mesmo com a aba fechada.</span></div></div><button class="btn btn-primary" onclick="resumeUti4()">Retomar →</button></div>`;
+  H$("utiExamsList").insertAdjacentHTML("afterbegin",h);
+};
+
+/* ---- Backup / restauração ---- */
+const BK4=["he_ios_profile_v3","he_ios_subject_stats","he_ios_xp_v3",KEYS4.meta,KEYS4.errs];
+function exportBackup4(){
+  const o={app:"hospital-escola",v:4,at:new Date().toISOString(),data:{}};
+  BK4.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)o.data[k]=v});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));
+  a.download=`hospital-escola-backup-${day4()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);
+}
+function importBackup4(inp){
+  const f=inp.files[0];if(!f||f.size>5e6)return showToast("⚠️ Arquivo inválido");
+  const r=new FileReader();r.onload=()=>{try{
+    const o=JSON.parse(r.result);if(o.app!=="hospital-escola"||typeof o.data!=="object")throw 0;
+    for(const k of BK4)if(typeof o.data[k]==="string"){JSON.parse(o.data[k]);localStorage.setItem(k,o.data[k])}
+    location.reload();
+  }catch(e){showToast("⚠️ Backup inválido ou corrompido")}};r.readAsText(f);
+}
+
+/* ---- Atalhos: A–D / 1–4 responde, Enter confirma/avança ---- */
+addEventListener("keydown",e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const v=[...document.querySelectorAll(".view-section")].find(s=>!s.classList.contains("hidden"));if(!v)return;
+  const i="ABCD".indexOf(e.key.toUpperCase()),j="1234".indexOf(e.key),k=i>=0?i:j;
+  const uti=activeUtiExam&&utiEnd&&!H$("utiActiveExamArea").classList.contains("hidden");
+  if(k>=0){
+    if(v.id==="view-ps")choosePsOption(k);else if(v.id==="view-enfermaria")chooseEnfOpt(k);
+    else if(v.id==="view-uti"&&uti)chooseUtiOpt(k);else if(v.id==="view-erros")errPick(k);
+  }else if(e.key==="Enter"){
+    if(v.id==="view-ps"&&!psSubmitted)submitPsQuestion();
+    else if(v.id==="view-enfermaria")enfSubmitted?nextEnfQuestion():submitEnfQuestion();
+    else if(v.id==="view-uti"&&uti)nextUtiQuestion();
+    else if(v.id==="view-erros"&&eDone)errNext();
+  }
+});
+
+/* ---- Montagem da UI nova ---- */
+H$("view-ps").insertAdjacentHTML("afterbegin",'<div class="card" id="todayCard"></div>');
+H$("view-perfil").insertAdjacentHTML("beforebegin",'<section id="view-erros" class="view-section hidden"><div id="errosBox"></div></section>');
+document.querySelector(".nav-list").insertAdjacentHTML("beforeend",'<button class="nav-btn" data-view="erros" onclick="switchView(\'erros\')"><span class="nav-left">📓 Caderno de Erros</span><span class="nav-pill" id="pillErr">0</span></button>');
+H$("view-perfil").querySelector(".card").insertAdjacentHTML("beforeend",`<div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(15,23,42,.1)"><strong style="font-size:13px">💾 Backup dos seus dados</strong>
+ <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 10px">Seus dados ficam só neste navegador. Exporte regularmente — limpar o histórico apaga tudo.</p>
+ <button class="btn btn-outline" onclick="exportBackup4()">⬇️ Exportar</button>
+ <label class="btn btn-outline" style="cursor:pointer;margin-left:6px">⬆️ Importar<input type="file" accept="application/json" hidden onchange="importBackup4(this)"></label></div>`);
+const _saveE4=saveE4;saveE4=function(){const r=_saveE4();H$("pillErr").textContent=ERR4.length;return r};
+if(userProfile){addXP(0);renderProntoSocorro();renderUtiCatalog();H$("pillErr").textContent=ERR4.length}
+</script>
+<script>
+/* =========================================================
+   CAMADA v5 — calibração por histórico, erros recorrentes,
+   pasta da matéria, mobile/PWA
+========================================================= */
+M4.ev=M4.ev||[];M4.aulas=M4.aulas||{};M4.notes=M4.notes||{};
+const n5=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const tok5=s=>new Set(n5(s).split(/[^a-z0-9]+/).filter(w=>w.length>3));
+
+/* ---- Calibração oficial = histórico + revisão espaçada ---- */
+function recalib5(st){
+  const h=st.hist||[],n=h.length;if(st.base==null)st.base=st.score10;
+  let w=0,a=0;h.slice(-15).forEach((x,i)=>{w+=i+1;a+=(i+1)*x.ok});
+  const wt=Math.min(1,n/10),acc=w?a/w:st.base/10;
+  st.score10=Math.max(1,Math.min(10,Math.round(10*(wt*acc+(1-wt)*st.base/10))));
+  const late=Math.max(0,(Date.now()-(st.due||Date.now()))/DAY4);
+  st.retention=Math.max(15,Math.min(98,Math.round(st.score10*10-Math.min(25,late*1.5))));
+  if(st.curvePoints&&st.curvePoints[2])st.curvePoints[2].val=st.retention;
+}
+function track5(id,ok){
+  const st=subjectStats[id];if(!st)return;
+  (st.hist=st.hist||[]).push({t:Date.now(),ok:ok?1:0});if(st.hist.length>80)st.hist.shift();
+  recalib5(st);saveSubjectStats();
+}
+function trackEnf5(q,ok){
+  const d=H$("enfDisciplineSelect").value,key=n5(q.system).split(/[^a-z]+/)[0];
+  const subs=getAllSubjectsFlat().filter(s=>s.discipline===d);
+  const sub=subs.find(s=>n5(s.system).includes(key))||subs[0];
+  if(sub){ensureSubjectStat(sub);track5(sub.id,ok)}
+}
+
+/* ---- Conceitos, tipo de erro e erros recorrentes ---- */
+const CON5=[
+ ["Reabsorção tubular no néfron",/reabsor|tubulo proximal|alca de henle|nkcc2|aquaporina|gradiente osmotico|ducto coletor|aldosterona|\badh\b/],
+ ["Filtração glomerular e barreira",/glomerul|podocito|fenda de filtra|mesang|macula densa|justaglomerular/],
+ ["Irrigação coronariana e IAM",/coronari|interventricular|circunflexa|descendente anterior|supra de st/],
+ ["Ciclo cardíaco e Frank-Starling",/frank|pre-carga|debito cardiaco|volume sistolico|sinoatrial|despolariza/],
+ ["Histologia cardiovascular",/cardiomiocito|disco intercalar|tunica|gap junction|juncoes comunicantes/],
+ ["Árvore brônquica e pleuras",/bronquio|carina|traqueia|pleura|lobos/],
+ ["Surfactante e trocas gasosas",/surfactante|pneumocito|bohr|dissociacao|hemoglobina|celula club|bronquiolo/],
+ ["Hilo e relações renais",/hilo|veia renal|pediculo|retroperit/],
+ ["Semiologia cardiopulmonar",/ausculta|foco |sopro|bulha/],
+ ["Insuficiência cardíaca e diuréticos",/bnp|icfer|insuficiencia cardiaca|furosemida|diuretic|hipocalemia/],
+ ["Síndromes motoras (NMS/NMI)",/babinski|piramidal|neuronio motor|espastic/],
+ ["Pediatria: PNI e puericultura",/vacina|bcg|puericultura|aleitamento|reanimacao neonatal|recem-nascido|exantema subito/],
+ ["Pediatria: doses e emergências",/asma|beta-2|mg\/kg|escarlatina/],
+ ["Sepse e emergências clínicas",/sepse|lactato|hemocultura|antimicrobiano/],
+ ["Trauma e ATLS",/atls|trauma|\bfast\b|laparotomia|abcde/],
+ ["Pré-eclâmpsia e sulfato de magnésio",/eclampsia|sulfato de magn|gluconato de calcio|gestante/]
+];
+function tag5(o){
+  const t=n5([o.stem,(o.opts||[])[o.correct],o.exp,o.area].join(" "));
+  return CON5.filter(c=>c[1].test(t)).slice(0,3).map(c=>c[0]);
+}
+function infer5(o){
+  if(o.mine==null)return"em branco";
+  const A=tok5(o.opts[o.correct]),B=tok5(o.opts[o.mine]);let sh=0;A.forEach(w=>B.has(w)&&sh++);
+  if(sh/Math.max(1,Math.min(A.size,B.size))>=.4)return"parcial/complemento";
+  const st=n5(o.stem);
+  if(/\b(onde|local|localiza|estrutura|segmento|nivel|foco|qual (arteria|celula|valva|via|nervo))/.test(st))return"estrutura/local";
+  if(/(como|mecanismo|por que|porque|explica|efeito|provoca|estimula|inibe)/.test(st))return"mecanismo";
+  return"conceito/conduta";
+}
+const _le5=logErr4;
+logErr4=function(o){
+  o.concepts=tag5(o);o.kind=infer5(o);
+  _le5(o);
+  const id=[...o.stem].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)+"";
+  M4.ev.push({ts:Date.now(),id,c:o.concepts,k:o.kind,src:o.src});if(M4.ev.length>400)M4.ev.shift();saveM4();
+};
+ERR4.forEach(e=>{if(!e.concepts){e.concepts=tag5(e);e.kind=e.kind||"conceito/conduta"}});
+if(!M4.evInit&&!M4.ev.length){ERR4.forEach(e=>{for(let i=0;i<(e.n||1);i++)M4.ev.push({ts:Date.now(),id:e.id,c:e.concepts,k:e.kind,src:e.src})});M4.evInit=1;saveM4()}
+function rec5(){
+  const lim=Date.now()-45*DAY4,m={};
+  M4.ev.filter(e=>e.ts>lim).forEach(e=>(e.c||[]).forEach(c=>{
+    const x=m[c]=m[c]||{c,n:0,k:{},ids:new Set(),src:new Set(),last:0};
+    x.n++;x.k[e.k]=(x.k[e.k]||0)+1;x.ids.add(e.id);x.src.add(e.src);x.last=Math.max(x.last,e.ts)}));
+  return Object.values(m).filter(x=>x.n>=2&&ERR4.some(q=>(q.concepts||[]).includes(x.c))).sort((a,b)=>b.n-a.n||b.last-a.last);
+}
+function trainConcept5(c){window.eF5=c;eId=null;eSel=null;eDone=false;renderErros()}
+const _re5=renderErros;
+renderErros=function(){
+  const b=H$("errosBox"),R=rec5();
+  b.innerHTML='<div id="recBox"></div><div id="trainBox"></div>';
+  if(ERR4.length){
+    H$("recBox").innerHTML=`<div class="card"><div class="card-header"><div><span class="badge badge-red">🔁 CAPÍTULO ESPECIAL</span>
+     <h3 class="card-title" style="margin-top:6px">Erros recorrentes · foco prioritário</h3>
+     <p style="font-size:12px;color:var(--text-secondary)">Conceitos que você erra 2+ vezes em 45 dias, cruzando matérias e fontes.</p></div>
+     ${window.eF5?`<button class="btn btn-outline" onclick="trainConcept5(null)">✕ ${esc4(window.eF5)}</button>`:""}</div>
+     ${R.length?R.slice(0,5).map(x=>{const top=Object.entries(x.k).sort((a,b)=>b[1]-a[1]),open=ERR4.filter(q=>(q.concepts||[]).includes(x.c)).length;
+      return`<div class="rec5"><div><b style="font-size:14px">${esc4(x.c)}</b>
+       <div style="font-size:12px;color:var(--text-secondary);margin:2px 0 4px">${x.n} erros em ${x.ids.size} questão(ões) · ${[...x.src].map(esc4).join(", ")} · ${open} aberta(s)</div>
+       ${top.map(([k,v])=>`<span class="chip5">${esc4(k)} ×${v}</span>`).join("")}
+       <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px">Padrão dominante: <b>${esc4(top[0][0])}</b></div></div>
+       <button class="btn btn-primary" onclick="trainConcept5('${esc4(x.c).replace(/'/g,"&#39;")}')">Treinar ⚡</button></div>`}).join("")
+      :'<p style="font-size:13px;color:var(--text-secondary)">Nenhum padrão ainda — ele aparece quando o mesmo conceito é errado 2+ vezes.</p>'}</div>`;
+  }
+  _re5();
+};
+
+/* ---- Pasta da matéria (ambiente minimalista) ---- */
+const REF5={
+ "Anatomia":[["Gray’s Anatomy for Students (Drake)","EN","Livro-texto"],["Moore — Anatomia Orientada para a Clínica","PT","Livro-texto"],["Netter — Atlas de Anatomia Humana","PT/EN","Atlas"],["Dângelo & Fattini — Anatomia Humana Sistêmica","PT","Livro-texto"]],
+ "Fisiologia":[["Guyton & Hall — Tratado de Fisiologia Médica","PT/EN","Livro-texto"],["Costanzo — Fisiologia","PT/EN","Livro-texto"],["Boron & Boulpaep — Medical Physiology","EN","Referência mundial"],["Berne & Levy — Fisiologia","PT/EN","Referência"]],
+ "Histologia":[["Junqueira & Carneiro — Histologia Básica","PT","Livro-texto"],["Ross & Pawlina — Histology: A Text and Atlas","EN","Referência mundial"],["Gartner & Hiatt — Tratado de Histologia","PT/EN","Livro-texto"]],
+ "Semiologia":[["Porto — Semiologia Médica","PT","Livro-texto"],["Bickley — Bates: Propedêutica Médica","PT/EN","Livro-texto"],["Swartz — Textbook of Physical Diagnosis","EN","Referência mundial"]],
+ "Patologia":[["Robbins & Cotran — Patologia: Bases Patológicas das Doenças","PT/EN","Referência mundial"],["Bogliolo — Patologia","PT","Livro-texto"]],
+ "Pediatria":[["Nelson — Textbook of Pediatrics","EN","Referência mundial"],["Tratado de Pediatria — SBP","PT","Livro-texto"],["Ministério da Saúde — Calendário Nacional de Vacinação / PNI","PT","Diretriz oficial"]],
+ "Clínica Médica":[["Harrison — Medicina Interna","PT/EN","Referência mundial"],["Goldman-Cecil — Medicina","PT/EN","Referência mundial"],["Surviving Sepsis Campaign — Guidelines","EN","Diretriz internacional"],["Diretrizes SBC / AMB","PT","Diretriz nacional"]],
+ "Cirurgia Geral":[["Sabiston — Textbook of Surgery","EN","Referência mundial"],["Schwartz — Principles of Surgery","EN","Referência mundial"],["ATLS — Advanced Trauma Life Support (ACS)","PT/EN","Diretriz internacional"],["Tratado de Cirurgia — CBC","PT","Livro-texto"]],
+ "Ginecologia e Obstetrícia":[["Williams — Obstetrics","EN","Referência mundial"],["Rezende — Obstetrícia","PT","Livro-texto"],["Berek & Novak — Ginecologia","PT/EN","Livro-texto"],["Manuais FEBRASGO / Ministério da Saúde (pré-natal)","PT","Diretriz nacional"]]
+};
+let sfTab5="res";
+const TABS5=[["res","📖 Resumos"],["lib","📚 Livros & Literatura"],["aul","🎬 Aulas"],["ex","📝 Exercícios"]];
+function sfTab(t){sfTab5=t;renderMateria5()}
+function spark5(h){
+  if(h.length<2)return'<div style="font-size:12px;color:var(--text-muted)">Responda mais questões para ver sua curva de acertos.</div>';
+  const pts=h.map((_,i)=>{const w=h.slice(Math.max(0,i-4),i+1);return w.reduce((s,x)=>s+x.ok,0)/w.length});
+  const P=pts.map((v,i)=>`${(i/(pts.length-1)*196+2).toFixed(1)},${(36-v*32).toFixed(1)}`).join(" ");
+  return`<svg viewBox="0 0 200 40" style="width:100%;height:56px"><polyline points="${P}" fill="none" stroke="#007AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function renderMateria5(){
+  const sub=getSubjectById(activeSubjectId),st=ensureSubjectStat(sub),h=st.hist||[];
+  const room=st.score10<=5?"🚨 Vermelha":st.score10<=8?"⚠️ Amarela":"✅ Verde";
+  const rec=h.slice(-10),acc=rec.length?Math.round(rec.reduce((s,x)=>s+x.ok,0)/rec.length*100)+"%":"—";
+  const dd=Math.round((st.due-Date.now())/DAY4),nxt=dd<=0?"Hoje":"em "+dd+"d";
+  const nErr=ERR4.filter(e=>(e.area||"").includes(sub.name)||(e.area||"").includes(sub.discipline)).length;
+  H$("sfTrail").innerHTML=`<div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px">📁 ${esc4(sub.cycle)} › ${esc4(sub.system)}</div>
+   <div class="card-header" style="margin-bottom:6px"><h3 class="card-title" style="font-size:18px">Sua trajetória em ${esc4(sub.name)}</h3><button class="btn btn-outline" style="font-size:12px" onclick="switchView('ps')">← Plantão</button></div>
+   <div class="t4-grid"><div class="t4-box"><b>${room}</b><span>Sala atual · nota ${st.score10}/10</span></div>
+   <div class="t4-box"><b>${st.retention}%</b><span>Retenção estimada</span></div>
+   <div class="t4-box"><b>${acc}</b><span>Acerto (últimas ${rec.length||0})</span></div>
+   <div class="t4-box"><b>${nxt}</b><span>Próxima revisão</span></div></div>
+   ${spark5(h)}
+   <div style="font-size:11.5px;color:var(--text-secondary)">${h.length} questão(ões) · ${nErr} no caderno de erros${h.length?" · última atividade "+new Date(h[h.length-1].t).toLocaleDateString("pt-BR"):""}</div>`;
+  H$("sfTabs").innerHTML=TABS5.map(([k,l])=>`<button class="sf-tab ${k===sfTab5?"on":""}" onclick="sfTab('${k}')">${l}</button>`).join("");
+  TABS5.forEach(([k])=>H$("sfP_"+k).classList.toggle("hidden",k!==sfTab5));
+  H$("sfP_res").innerHTML=`<div class="card"><h3 class="card-title" style="margin-bottom:8px">Resumo de base</h3>
+   <p style="font-size:13.5px;line-height:1.55">${esc4(sub.summary)}</p>
+   <h4 style="margin:14px 0 6px;font-size:13px">Pilares</h4>${sub.pillars.map(p=>`<div class="ref-i">${esc4(p)}</div>`).join("")}
+   <h4 style="margin:14px 0 6px;font-size:13px">Meu resumo pessoal</h4>
+   <textarea class="f5" maxlength="5000" placeholder="Escreva aqui seus macetes e anotações desta matéria…" oninput="saveNote5(this.value)">${esc4(M4.notes[sub.id]||"")}</textarea></div>`;
+  const R=REF5[sub.discipline]||[],g={};R.forEach(r=>(g[r[1].includes("EN")&&!r[1].includes("PT")?"🌍 Em inglês":"🇧🇷 Em português (ou bilíngue)"]=g[r[1].includes("EN")&&!r[1].includes("PT")?"🌍 Em inglês":"🇧🇷 Em português (ou bilíngue)"]||[]).push(r));
+  H$("sfP_lib").innerHTML=`<div class="card"><h3 class="card-title" style="margin-bottom:10px">Livros-texto e literatura consolidada · ${esc4(sub.discipline)}</h3>
+   ${Object.entries(g).map(([k,v])=>`<div class="ref-g"><h4>${k}</h4>${v.map(r=>`<div class="ref-i"><b>${esc4(r[0])}</b><small>${esc4(r[2])} · ${esc4(r[1])}</small></div>`).join("")}</div>`).join("")}
+   <p style="font-size:11.5px;color:var(--text-muted)">Sugestões de referência. Confirme a edição vigente com sua faculdade.</p></div>`;
+  const A=M4.aulas[sub.id]||[];
+  H$("sfP_aul").innerHTML=`<div class="card"><h3 class="card-title" style="margin-bottom:8px">Aulas teóricas</h3>
+   ${A.map((a,i)=>`<div class="ref-i" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><a href="${esc4(a.u)}" target="_blank" rel="noopener noreferrer"><b>${esc4(a.t)}</b></a><button class="btn btn-outline" style="padding:3px 9px" onclick="delAula5(${i})">✕</button></div>`).join("")||'<p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Nenhuma aula ainda. Cole abaixo o link da videoaula, slide ou PDF.</p>'}
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input class="form-input" id="aulT" placeholder="Título" style="flex:1 1 140px"><input class="form-input" id="aulU" placeholder="https://…" style="flex:2 1 200px"><button class="btn btn-primary" onclick="addAula5()">Adicionar</button></div></div>`;
+  H$("sfExBar").innerHTML=`<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" onclick="goToEnfermariaForSubject('${esc4(sub.discipline).replace(/'/g,"&#39;")}')">🩺 Lista da Enfermaria (${esc4(sub.discipline)})</button><button class="btn btn-outline" onclick="switchView('erros')">📓 Caderno de erros (${nErr})</button></div>`;
+}
+let _nt5;function saveNote5(v){clearTimeout(_nt5);_nt5=setTimeout(()=>{M4.notes[activeSubjectId]=String(v).slice(0,5000);saveM4()},400)}
+function addAula5(){
+  const t=H$("aulT").value.trim().slice(0,120),u=H$("aulU").value.trim();
+  try{const p=new URL(u);if(!/^https?:$/.test(p.protocol))throw 0;(M4.aulas[activeSubjectId]=M4.aulas[activeSubjectId]||[]).push({t:t||p.hostname,u:p.href});saveM4();renderMateria5()}
+  catch(e){showToast("⚠️ Informe um link http(s) válido")}
+}
+function delAula5(i){M4.aulas[activeSubjectId].splice(i,1);saveM4();renderMateria5()}
+
+H$("view-perfil").insertAdjacentHTML("beforebegin",'<section id="view-materia" class="view-section hidden"><div class="card" id="sfTrail"></div><div class="sf-tabs" id="sfTabs"></div><div id="sfP_res"></div><div id="sfP_lib" class="hidden"></div><div id="sfP_aul" class="hidden"></div><div id="sfP_ex" class="hidden"><div id="sfExBar"></div></div></section>');
+H$("sfP_ex").appendChild(H$("psActiveStudyCard"));
+
+const _ss5=selectSubject;
+selectSubject=function(id){sfTab5="res";_ss5(id);document.body.classList.remove("m-left");switchView("materia")};
+const _sv5=switchView;
+switchView=function(v){
+  if(v!=="materia"){_sv5(v);return mTabSync5(v)}
+  const sub=getSubjectById(activeSubjectId);
+  document.querySelectorAll(".view-section").forEach(x=>x.classList.add("hidden"));
+  H$("view-materia").classList.remove("hidden");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  H$("sectorCrumb").textContent="PASTA DA MATÉRIA";H$("pageTitle").textContent=sub.name;H$("pageSubtitle").textContent=sub.pillars.join(" · ");
+  renderMateria5();mTabSync5(v);
+};
+
+/* ---- Mobile: barra inferior + gaveta de matérias ---- */
+document.body.insertAdjacentHTML("beforeend",'<div id="mBack" onclick="document.body.classList.remove(\'m-left\')"></div><nav id="mTabs">'+
+ [["ps","🏠","Início"],["enfermaria","🩺","Treino"],["uti","🏥","Prova"],["erros","📓","Erros"],["_m","📚","Matérias"]].map(([v,i,l])=>`<button data-m="${v}" onclick="${v==="_m"?"document.body.classList.toggle('m-left')":`switchView('${v}')`}"><span>${i}</span>${l}</button>`).join("")+"</nav>");
+function mTabSync5(v){document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===v||(v==="materia"&&b.dataset.m==="_m")))}
+
+/* ---- PWA ---- */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+/* ---- Inicialização: recalibra tudo pelo histórico + atraso de revisão ---- */
+if(userProfile){
+  getAllSubjectsFlat().forEach(x=>{const st=ensureSubjectStat(x);if(st.base==null)st.base=st.score10;recalib5(st)});
+  saveSubjectStats();addXP(0);renderSystemsTree();renderProntoSocorro();renderRightSpacedGraph();mTabSync5("ps");
+}
+</script>
+<script>
+/* =========================================================
+   CAMADA v6 — conta, lembretes, agenda (.ics) e flashcards
+========================================================= */
+M4.rem=Object.assign({on:false,time:"19:00",last:""},M4.rem||{});
+const saveRem5=()=>saveM4();
+
+/* ---- Revisão em flashcards (o que o alerta abre) ---- */
+let REV5={deck:[],i:0,flip:false};
+function openReview5(){
+  let d=dueList4(),up=false;
+  if(!d.length){d=getAllSubjectsFlat().sort((a,b)=>subjectStats[a.id].due-subjectStats[b.id].due).slice(0,5);up=true}
+  REV5={deck:d.slice(0,12),i:0,flip:false,up};drawRev5();
+}
+function closeRev5(){const o=H$("revOv");if(o)o.remove();renderSystemsTree();renderProntoSocorro();renderRightSpacedGraph();if(H$("view-materia")&&!H$("view-materia").classList.contains("hidden"))renderMateria5();chkRem5()}
+function drawRev5(){
+  if(!H$("revOv"))document.body.insertAdjacentHTML("beforeend",'<div id="revOv"></div>');
+  const o=H$("revOv"),c=REV5.deck[REV5.i];
+  if(!c){o.innerHTML=`<div class="rev-card" style="text-align:center"><div style="font-size:42px">✅</div><h3 class="card-title" style="margin:8px 0">Ciclo de hoje concluído</h3><p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px">${REV5.deck.length} flashcard(s) revisados · 🔥 ${M4.streak} dia(s) seguidos</p><button class="btn btn-primary" onclick="closeRev5()">Voltar</button></div>`;return}
+  const q=c.easyQuestion;
+  o.innerHTML=`<div class="rev-card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge badge-blue">${esc4(c.name)}</span><span style="font-size:12px">${REV5.i+1}/${REV5.deck.length} ${REV5.up?"· antecipando":""} <button class="btn btn-outline" style="padding:2px 9px;margin-left:6px" onclick="closeRev5()">✕</button></span></div>
+   <p class="rev-q">${esc4(q.stem.replace(/^\[[^\]]*\]\s*/,""))}</p>
+   ${REV5.flip?`<div class="rev-a"><b>✅ ${esc4(q.options[q.correct])}</b><p style="margin-top:6px;color:var(--text-secondary)">${esc4(q.explanation)}</p></div>
+    <div class="rev-rate"><button class="btn btn-danger" onclick="rate5(0)">😵 Errei</button><button class="btn btn-outline" onclick="rate5(1)">😐 Difícil</button><button class="btn btn-emerald" onclick="rate5(2)">😎 Fácil</button></div>`
+   :`<button class="btn btn-primary" style="width:100%" onclick="REV5.flip=true;drawRev5()">Mostrar resposta</button>`}</div>`;
+}
+function rate5(r){
+  const c=REV5.deck[REV5.i];srs4(c.id,r>0);
+  if(r===1){const st=subjectStats[c.id];st.due=Date.now()+Math.max(1,Math.round((st.due-Date.now())/DAY4/2))*DAY4;saveSubjectStats()}
+  track5(c.id,r>0);addXP(r>0?10:3);bump4();REV5.i++;REV5.flip=false;drawRev5();
+}
+
+/* ---- Alertas: notificação do aparelho + banner + selo do ícone ---- */
+async function notify5(t,b){
+  try{
+    if("Notification" in window&&Notification.permission==="granted"){
+      const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+      if(reg)return reg.showNotification(t,{body:b,icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"he-rev"});
+      new Notification(t,{body:b,icon:"icons/icon-192.png"});
+    }
+  }catch(e){}
+}
+function chkRem5(force){
+  const R=M4.rem,due=dueList4().length,t=day4(),done=M4.days[t]||0;
+  try{navigator.setAppBadge&&(due?navigator.setAppBadge(due):navigator.clearAppBadge())}catch(e){}
+  const bn=H$("remBanner");if(bn&&!due)bn.remove();
+  if(!R.on&&!force)return;
+  const [h,m]=R.time.split(":").map(Number),n=new Date(),after=n.getHours()*60+n.getMinutes()>=h*60+m;
+  if(!force&&(!after||R.last===t||(!due&&done)))return;
+  const msg=due?`${due} revisão(ões) vencida(s). Não rompa seu ciclo 🔥 ${M4.streak}`:`Faça ao menos 1 flashcard hoje e mantenha sua sequência 🔥 ${M4.streak}`;
+  R.last=t;saveRem5();notify5("🩺 Hospital Escola",msg);
+  if(!H$("remBanner"))document.body.insertAdjacentHTML("beforeend",`<div id="remBanner"><span>🔔 ${esc4(msg)}</span><span style="display:flex;gap:6px"><button class="btn btn-primary" onclick="H$('remBanner').remove();openReview5()">Revisar agora</button><button class="btn btn-outline" onclick="H$('remBanner').remove()">Depois</button></span></div>`);
+}
+setInterval(()=>userProfile&&chkRem5(),6e4);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&userProfile)chkRem5()});
+addEventListener("keydown",e=>{
+  if(!H$("revOv"))return;e.stopImmediatePropagation();
+  if(e.key==="Escape")closeRev5();
+  else if((e.key==="Enter"||e.key===" ")&&REV5.deck[REV5.i]&&!REV5.flip){REV5.flip=true;drawRev5()}
+  else if(REV5.flip&&"123".includes(e.key))rate5(Number(e.key)-1);
+},true);
+addEventListener("hashchange",()=>{if(location.hash==="#revisao"&&userProfile)openReview5()});
+
+/* ---- Agenda: .ics (Google, Apple, Outlook) ---- */
+const ld5=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
+const ie5=t=>String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+const fold5=l=>{let o="";while(l.length>72){o+=l.slice(0,72)+"\r\n ";l=l.slice(72)}return o+l};
+function slot5(){const [h,m]=M4.rem.time.split(":").map(Number),a=new Date();a.setHours(h,m,0,0);return a}
+const appUrl5=()=>/^https?:/.test(location.href)?location.href.split("#")[0]+"#revisao":"";
+function downloadIcs5(){
+  const a=slot5(),z=new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),url=appUrl5(),V=[];
+  const al=m=>["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Revisão espaçada","TRIGGER:-PT"+m+"M","END:VALARM"];
+  V.push(["BEGIN:VEVENT","UID:he-daily@hospital-escola","DTSTAMP:"+z,"DTSTART:"+ld5(a),"DTEND:"+ld5(new Date(a.getTime()+18e5)),"RRULE:FREQ=DAILY","SUMMARY:"+ie5("🩺 Revisão espaçada — Hospital Escola"),"DESCRIPTION:"+ie5("Flashcards e revisões programadas do dia. Mesmo sem estudar hoje, faça a revisão para não romper o ciclo."+(url?"\nAbrir: "+url:"")),url?"URL:"+url:null,...al(0),...al(10),"END:VEVENT"].filter(Boolean));
+  const t0=new Date();t0.setHours(0,0,0,0);let k=0;
+  getAllSubjectsFlat().map(x=>[x,ensureSubjectStat(x).due]).filter(([,d])=>d<=Date.now()+30*DAY4).sort((p,q)=>p[1]-q[1]).slice(0,40).forEach(([x,d])=>{
+    const day=new Date(Math.max(d,t0.getTime()));day.setHours(a.getHours(),a.getMinutes()+20+(k++%4)*20,0,0);
+    V.push(["BEGIN:VEVENT","UID:he-"+x.id+"-"+ld5(day).slice(0,8)+"@hospital-escola","DTSTAMP:"+z,"DTSTART:"+ld5(day),"DTEND:"+ld5(new Date(day.getTime()+15*6e4)),"SUMMARY:"+ie5("Revisar: "+x.name),"DESCRIPTION:"+ie5("Pilares: "+x.pillars.join(" · ")+(url?"\nAbrir: "+url:"")),...al(15),"END:VEVENT"]);
+  });
+  const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Hospital Escola//PT-BR","CALSCALE:GREGORIAN","X-WR-CALNAME:Hospital Escola — Revisões",...V.flat(),"END:VCALENDAR"].map(fold5).join("\r\n");
+  const A=document.createElement("a");A.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));A.download="hospital-escola-revisoes.ics";A.click();setTimeout(()=>URL.revokeObjectURL(A.href),1e3);
+  showToast("📅 Arquivo gerado — abra para importar na sua agenda");
+}
+function googleCal5(){
+  const a=slot5(),u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("🩺 Revisão espaçada — Hospital Escola")+"&details="+encodeURIComponent("Flashcards e revisões do dia."+(appUrl5()?"\n"+appUrl5():""))+"&dates="+ld5(a)+"/"+ld5(new Date(a.getTime()+18e5))+"&recur="+encodeURIComponent("RRULE:FREQ=DAILY");
+  window.open(u,"_blank","noopener");
+}
+async function toggleRem5(on){
+  if(on&&"Notification" in window&&Notification.permission==="default")await Notification.requestPermission();
+  M4.rem.on=on;saveRem5();
+  if(on&&(!("Notification" in window)||Notification.permission!=="granted"))showToast("ℹ️ Notificações bloqueadas/indisponíveis — use o calendário (.ics)");
+  else showToast(on?"🔔 Lembretes ativados":"Lembretes desativados");
+  if(on)chkRem5();
+}
+function setRemTime5(v){if(/^\d\d:\d\d$/.test(v)){M4.rem.time=v;M4.rem.last="";saveRem5()}}
+
+/* ---- Perfil: conta + lembretes ---- */
+const A5=window.__auth;
+H$("view-perfil").insertAdjacentHTML("beforeend",`
+ <div class="card" style="margin-top:12px"><div class="card-header"><h3 class="card-title">🔔 Lembretes & Agenda</h3></div>
+  <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px">Você pode decidir não estudar hoje, mas a revisão espaçada vence mesmo assim. Receba o aviso para não romper o ciclo.</p>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:10px"><input type="checkbox" id="remOn" ${M4.rem.on?"checked":""} onchange="toggleRem5(this.checked)"> Avisar quando houver revisões vencidas</label>
+  <div class="form-group" style="max-width:200px;margin-bottom:12px"><label class="form-label">Horário do lembrete diário</label><input type="time" class="form-input" value="${M4.rem.time}" onchange="setRemTime5(this.value)"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="downloadIcs5()">📅 Baixar agenda (.ics)</button><button class="btn btn-outline" onclick="googleCal5()">Google Agenda</button><button class="btn btn-outline" onclick="chkRem5(true)">🔔 Testar alerta</button></div>
+  <p style="font-size:11.5px;color:var(--text-muted);margin-top:10px">O arquivo .ics funciona no Google Agenda, Apple Calendário e Outlook, e a própria agenda dispara o alerta, mesmo com o app fechado. As revisões já agendadas não se atualizam sozinhas: baixe de novo de vez em quando. As notificações do app só chegam com ele aberto ou instalado.</p></div>
+ <div class="card" style="margin-top:12px"><div class="card-header"><h3 class="card-title">🔐 Conta</h3><button class="btn btn-outline" onclick="__auth.logout()">Sair</button></div>
+  <div style="font-size:13px;margin-bottom:10px"><b>${esc4(A5.email)}</b> · ${A5.mode==="cloud"?"☁️ sincronizada na nuvem":"💾 conta local neste aparelho"}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><input class="form-input" type="password" id="pwOld" placeholder="Senha atual" autocomplete="current-password"><input class="form-input" type="password" id="pwNew" placeholder="Nova senha (mín. 8)" autocomplete="new-password"><button class="btn btn-primary" onclick="changePw5()">Alterar senha</button></div>
+  ${A5.mode==="local"?`<button class="btn btn-danger" style="margin-top:12px" onclick="if(confirm('Excluir esta conta e TODOS os dados deste aparelho?'))__auth.del()">Excluir conta e dados</button>`:""}</div>`);
+async function changePw5(){try{await A5.changePw(H$("pwOld").value,H$("pwNew").value);H$("pwOld").value=H$("pwNew").value="";showToast("🔐 Senha alterada")}catch(e){showToast("⚠️ "+(e.message||"Falha"))}}
+
+/* ---- Plantão: botão de revisão + prefill do nome ---- */
+const _rt6=renderToday4;
+renderToday4=function(){_rt6();const el=H$("todayCard"),n=dueList4().length;if(el)el.insertAdjacentHTML("beforeend",`<div style="margin-top:10px"><button class="btn btn-emerald" onclick="openReview5()">▶ ${n?"Iniciar revisão ("+n+")":"Antecipar revisão"}</button></div>`)};
+if(!userProfile&&H$("obName")&&!H$("obName").value)H$("obName").value=sessionStorage.getItem("auth_name")||"";
+if(userProfile){renderToday4();setTimeout(()=>{chkRem5();if(location.hash==="#revisao")openReview5()},900)}
+</script>
+</body>
+</html>
