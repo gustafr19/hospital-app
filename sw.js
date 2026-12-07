@@ -1,4 +1,4 @@
-const CACHE_NAME = "hospital-escola-med-os-v7";
+const CACHE_NAME = "hospital-escola-med-os-v8";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
