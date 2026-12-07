@@ -828,6 +828,24 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 })();
 </script>
+<style>
+/* ===== v7: correção mobile (gavetas) ===== */
+.apple-sidebar-btn.m-close{display:none}
+@media(max-width:820px){
+ .shell{transform:none!important;z-index:auto!important}
+ #mBack{z-index:55}
+ .badge-sidebar{z-index:70;bottom:calc(78px + env(safe-area-inset-bottom));width:min(88vw,340px)!important;opacity:1!important;padding:16px 14px!important;margin:0!important;border-width:1px!important;pointer-events:auto!important;contain:none}
+ body.m-left .badge-sidebar{transform:none}
+ .vital-monitor{display:flex!important;position:fixed;left:8px;right:8px;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));max-height:78dvh;width:auto!important;min-width:0!important;flex:none!important;opacity:1!important;margin:0!important;padding:16px!important;border-width:1px!important;z-index:70;pointer-events:auto!important;contain:none;background:rgba(255,255,255,.88);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);transform:translateY(125%);visibility:hidden;transition:transform .38s var(--ease-ios),visibility .38s}
+ body.m-right .vital-monitor{transform:none;visibility:visible}
+ .monitor-head{min-width:0}
+ .monitor-head .apple-sidebar-btn{display:none}
+ .monitor-head .apple-sidebar-btn.m-close{display:inline-flex}
+ .expanded-analytics-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+ .curve-svg{height:150px!important}
+ .shell.right-full .center-stage{display:block}
+}
+</style>
 </head>
 <body>
 
@@ -3110,7 +3128,7 @@ H$("view-perfil").insertAdjacentHTML("beforebegin",'<section id="view-materia" c
 H$("sfP_ex").appendChild(H$("psActiveStudyCard"));
 
 const _ss5=selectSubject;
-selectSubject=function(id){sfTab5="res";_ss5(id);document.body.classList.remove("m-left");switchView("materia")};
+selectSubject=function(id){sfTab5="res";_ss5(id);document.body.classList.remove("m-left","m-right");switchView("materia")};
 const _sv5=switchView;
 switchView=function(v){
   if(v!=="materia"){_sv5(v);return mTabSync5(v)}
@@ -3124,8 +3142,8 @@ switchView=function(v){
 
 /* ---- Mobile: barra inferior + gaveta de matérias ---- */
 document.body.insertAdjacentHTML("beforeend",'<div id="mBack" onclick="document.body.classList.remove(\'m-left\')"></div><nav id="mTabs">'+
- [["ps","🏠","Início"],["enfermaria","🩺","Treino"],["uti","🏥","Prova"],["erros","📓","Erros"],["_m","📚","Matérias"]].map(([v,i,l])=>`<button data-m="${v}" onclick="${v==="_m"?"document.body.classList.toggle('m-left')":`switchView('${v}')`}"><span>${i}</span>${l}</button>`).join("")+"</nav>");
-function mTabSync5(v){document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===v||(v==="materia"&&b.dataset.m==="_m")))}
+ [["ps","🏠","Início"],["enfermaria","🩺","Treino"],["uti","🏥","Prova"],["erros","📓","Erros"],["_m","📚","Matérias"],["_r","📈","Curva"]].map(([v,i,l])=>`<button data-m="${v}" onclick="${v==="_m"?"toggleDrawer('left')":v==="_r"?"toggleDrawer('right')":`switchView('${v}')`}"><span>${i}</span>${l}</button>`).join("")+"</nav>");
+function mTabSync5(v){document.body.classList.remove("m-left","m-right");document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===v||(v==="materia"&&b.dataset.m==="_m")))}
 
 /* ---- PWA ---- */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
@@ -3251,6 +3269,18 @@ const _rt6=renderToday4;
 renderToday4=function(){_rt6();const el=H$("todayCard"),n=dueList4().length;if(el)el.insertAdjacentHTML("beforeend",`<div style="margin-top:10px"><button class="btn btn-emerald" onclick="openReview5()">▶ ${n?"Iniciar revisão ("+n+")":"Antecipar revisão"}</button></div>`)};
 if(!userProfile&&H$("obName")&&!H$("obName").value)H$("obName").value=sessionStorage.getItem("auth_name")||"";
 if(userProfile){renderToday4();setTimeout(()=>{chkRem5();if(location.hash==="#revisao")openReview5()},900)}
+</script>
+<script>
+/* ===== v7: gavetas mobile ===== */
+function toggleDrawer(w){
+  const b=document.body,on=!b.classList.contains("m-"+w);
+  b.classList.remove("m-left","m-right");
+  if(on){b.classList.add("m-"+w);if(w==="right"){try{renderRightSpacedGraph()}catch(e){}}}
+  document.querySelectorAll("#mTabs button").forEach(x=>{if(x.dataset.m==="_m")x.classList.toggle("on",b.classList.contains("m-left"));if(x.dataset.m==="_r")x.classList.toggle("on",b.classList.contains("m-right"))});
+}
+H$("mBack").onclick=()=>{document.body.classList.remove("m-left","m-right");document.querySelectorAll("#mTabs button").forEach(x=>{if(x.dataset.m==="_m"||x.dataset.m==="_r")x.classList.remove("on")})};
+H$("rightSidebar").querySelector(".monitor-head>div:last-child").insertAdjacentHTML("beforeend",'<button class="apple-sidebar-btn m-close" aria-label="Fechar" onclick="toggleDrawer(\'right\')">✕</button>');
+addEventListener("keydown",e=>{if(e.key==="Escape")H$("mBack").onclick()});
 </script>
 </body>
 </html>
