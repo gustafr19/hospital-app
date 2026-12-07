@@ -1,57 +1,136 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#DCE8FC">
+<meta name="theme-color" id="metaThemeColor" content="#DCE8FC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hospital Escola">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>HOSPITAL ESCOLA — Liquid Glass Med OS</title>
 <style>
   :root {
     --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, sans-serif;
-    --glass-bg: rgba(255, 255, 255, 0.42);
-    --glass-bg-strong: rgba(255, 255, 255, 0.62);
-    --glass-sidebar: rgba(255, 255, 255, 0.50);
-    --glass-card-inner: rgba(255, 255, 255, 0.52);
-    --glass-border: rgba(255, 255, 255, 0.78);
-    --glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    --glass-blur: blur(22px) saturate(185%);
+    --body-bg: #DCE8FC;
+    --canvas-bg: radial-gradient(circle at 12% 18%, #BFDBFE 0%, transparent 48%),
+                 radial-gradient(circle at 88% 15%, #C7D2FE 0%, transparent 50%),
+                 radial-gradient(circle at 75% 85%, #A7F3D0 0%, transparent 48%),
+                 radial-gradient(circle at 20% 85%, #FBCFE8 0%, transparent 45%),
+                 linear-gradient(135deg, #E2ECFD 0%, #D8E6FB 100%);
+    --orb-opacity: 0.72;
+    --orb-1-bg: #60A5FA;
+    --orb-2-bg: #818CF8;
+    --orb-3-bg: #34D399;
+
+    --glass-bg: rgba(255, 255, 255, 0.44);
+    --glass-bg-strong: rgba(255, 255, 255, 0.66);
+    --glass-sidebar: rgba(255, 255, 255, 0.52);
+    --glass-card-inner: rgba(255, 255, 255, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.80);
+    --glass-shadow: 0 12px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    --glass-blur: blur(24px) saturate(185%);
+
     --text-primary: #0B1220;
     --text-secondary: #334155;
     --text-muted: #64748B;
+
+    --surface-subtle: rgba(15, 23, 42, 0.06);
+    --surface-hover: rgba(255, 255, 255, 0.85);
+    --surface-input: rgba(255, 255, 255, 0.72);
+    --surface-input-focus: #FFFFFF;
+    --border-subtle: rgba(15, 23, 42, 0.10);
+    --overlay-backdrop: rgba(226, 236, 253, 0.56);
+    --modal-surface: rgba(255, 255, 255, 0.78);
+
     --ios-blue: #007AFF;
     --ios-blue-soft: rgba(0, 122, 255, 0.14);
     --ios-green: #34C759;
     --ios-green-soft: rgba(52, 199, 89, 0.16);
+    --ios-green-text: #15803D;
     --ios-amber: #FF9500;
     --ios-amber-soft: rgba(255, 149, 0, 0.17);
+    --ios-amber-text: #B45309;
     --ios-red: #FF3B30;
     --ios-red-soft: rgba(255, 59, 48, 0.16);
+    --ios-red-text: #B91C1C;
     --ios-purple: #5856D6;
+    --ios-purple-soft: rgba(88, 86, 214, 0.15);
+
+    --badge-accent: linear-gradient(135deg, #007AFF, #5856D6);
     --radius-xl: 24px;
     --radius-lg: 18px;
     --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
+  /* =========================================================
+     iOS 18 LIQUID GLASS — DARK MODE PALETTE
+  ========================================================= */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --body-bg: #070B14;
+    --canvas-bg: radial-gradient(circle at 14% 18%, rgba(29, 78, 216, 0.42) 0%, transparent 50%),
+                 radial-gradient(circle at 86% 16%, rgba(79, 70, 229, 0.36) 0%, transparent 52%),
+                 radial-gradient(circle at 74% 84%, rgba(5, 150, 105, 0.30) 0%, transparent 50%),
+                 radial-gradient(circle at 22% 84%, rgba(190, 24, 93, 0.22) 0%, transparent 48%),
+                 linear-gradient(135deg, #060913 0%, #0C1324 100%);
+    --orb-opacity: 0.48;
+    --orb-1-bg: #2563EB;
+    --orb-2-bg: #4F46E5;
+    --orb-3-bg: #059669;
+
+    --glass-bg: rgba(16, 23, 40, 0.50);
+    --glass-bg-strong: rgba(22, 31, 52, 0.66);
+    --glass-sidebar: rgba(15, 22, 38, 0.60);
+    --glass-card-inner: rgba(28, 39, 64, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+
+    --surface-subtle: rgba(255, 255, 255, 0.08);
+    --surface-hover: rgba(255, 255, 255, 0.14);
+    --surface-input: rgba(15, 23, 42, 0.62);
+    --surface-input-focus: rgba(22, 33, 58, 0.92);
+    --border-subtle: rgba(255, 255, 255, 0.12);
+    --overlay-backdrop: rgba(6, 10, 20, 0.68);
+    --modal-surface: rgba(18, 26, 46, 0.84);
+
+    --ios-blue: #3898FF;
+    --ios-blue-soft: rgba(56, 152, 255, 0.20);
+    --ios-green: #32D74B;
+    --ios-green-soft: rgba(50, 215, 75, 0.20);
+    --ios-green-text: #4ADE80;
+    --ios-amber: #FF9F0A;
+    --ios-amber-soft: rgba(255, 159, 10, 0.22);
+    --ios-amber-text: #FBBF24;
+    --ios-red: #FF453A;
+    --ios-red-soft: rgba(255, 69, 58, 0.22);
+    --ios-red-text: #F87171;
+    --ios-purple: #7D7AFF;
+    --ios-purple-soft: rgba(125, 122, 255, 0.22);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+  html { color-scheme: light; }
   body {
     font-family: var(--font-apple);
     color: var(--text-primary);
     height: 100vh;
     overflow: hidden;
-    background: #DCE8FC;
+    overscroll-behavior: none;
+    background: var(--body-bg);
     position: relative;
+    transition: background-color 0.35s var(--ease-ios), color 0.25s ease;
   }
 
   /* =========================================================
-     GPU-ACCELERATED AMBIENT LIQUID BACKGROUND (ZERO JANK)
+     GPU-ACCELERATED AMBIENT LIQUID BACKGROUND
   ========================================================= */
   .liquid-canvas {
     position: fixed;
@@ -59,24 +138,22 @@
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    background: radial-gradient(circle at 12% 18%, #BFDBFE 0%, transparent 48%),
-                radial-gradient(circle at 88% 15%, #C7D2FE 0%, transparent 50%),
-                radial-gradient(circle at 75% 85%, #A7F3D0 0%, transparent 48%),
-                radial-gradient(circle at 20% 85%, #FBCFE8 0%, transparent 45%),
-                linear-gradient(135deg, #E2ECFD 0%, #D8E6FB 100%);
+    background: var(--canvas-bg);
+    transition: background 0.45s ease;
   }
   .orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(50px);
-    opacity: 0.72;
+    filter: blur(52px);
+    opacity: var(--orb-opacity);
     transform: translateZ(0);
     will-change: transform;
     animation: floatOrb 22s ease-in-out infinite alternate;
+    transition: background 0.45s ease, opacity 0.45s ease;
   }
-  .orb-1 { width: 420px; height: 420px; background: #60A5FA; top: -80px; left: -60px; }
-  .orb-2 { width: 400px; height: 400px; background: #818CF8; bottom: -90px; right: 8%; animation-delay: -6s; }
-  .orb-3 { width: 320px; height: 320px; background: #34D399; top: 36%; left: 44%; animation-delay: -12s; }
+  .orb-1 { width: 420px; height: 420px; background: var(--orb-1-bg); top: -80px; left: -60px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--orb-2-bg); bottom: -90px; right: 8%; animation-delay: -6s; }
+  .orb-3 { width: 320px; height: 320px; background: var(--orb-3-bg); top: 36%; left: 44%; animation-delay: -12s; }
 
   @keyframes floatOrb {
     0% { transform: translate3d(0, 0, 0) scale(1); }
@@ -94,7 +171,7 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(226, 236, 253, 0.52);
+    background: var(--overlay-backdrop);
     backdrop-filter: blur(26px) saturate(190%);
     -webkit-backdrop-filter: blur(26px) saturate(190%);
     opacity: 1;
@@ -111,13 +188,13 @@
     width: min(780px, 100%);
     max-height: 92vh;
     overflow-y: auto;
-    background: rgba(255, 255, 255, 0.72);
+    background: var(--modal-surface);
     backdrop-filter: blur(28px) saturate(200%);
     -webkit-backdrop-filter: blur(28px) saturate(200%);
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border: 1.5px solid var(--glass-border);
     border-radius: 28px;
     padding: 30px 32px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    box-shadow: var(--glass-shadow);
   }
   .ob-header { text-align: center; margin-bottom: 20px; }
   .ob-pill {
@@ -126,7 +203,7 @@
     gap: 6px;
     padding: 5px 13px;
     border-radius: 99px;
-    background: rgba(0, 122, 255, 0.12);
+    background: var(--ios-blue-soft);
     color: var(--ios-blue);
     font-size: 12px;
     font-weight: 600;
@@ -136,12 +213,12 @@
   .ob-sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
 
   .ob-steps-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
-  .ob-dot { width: 28px; height: 6px; border-radius: 99px; background: rgba(15, 23, 42, 0.12); transition: width 0.35s var(--ease-ios), background 0.35s ease; }
+  .ob-dot { width: 28px; height: 6px; border-radius: 99px; background: var(--border-subtle); transition: width 0.35s var(--ease-ios), background 0.35s ease; }
   .ob-dot.active { width: 46px; background: var(--ios-blue); }
 
   .pillar-rating-card {
-    background: rgba(255, 255, 255, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.88);
+    background: var(--glass-card-inner);
+    border: 1px solid var(--glass-border);
     border-radius: 16px;
     padding: 13px 16px;
     margin-bottom: 10px;
@@ -152,8 +229,8 @@
   .scale-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .scale-node {
     width: 42px; height: 42px; border-radius: 50%;
-    border: 1.5px solid rgba(15, 23, 42, 0.14);
-    background: rgba(255, 255, 255, 0.82);
+    border: 1.5px solid var(--border-subtle);
+    background: var(--glass-bg-strong);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     cursor: pointer; transition: transform 0.28s var(--ease-spring), background 0.2s ease;
     user-select: none;
@@ -219,7 +296,7 @@
   .boot-sub-hello { font-size: 14px; color: rgba(255, 255, 255, 0.78); margin-top: 6px; }
 
   /* =========================================================
-     3. MAIN 3-ZONE SHELL (OPTIMIZED COMPOSITING + EXPANDABLE RIGHT MONITOR)
+     3. MAIN 3-ZONE SHELL
   ========================================================= */
   .shell {
     position: relative;
@@ -234,7 +311,6 @@
   }
   .shell.boot-standby { opacity: 0; }
 
-  /* Zone 1: Left Sidebar (Ciclos -> Sistemas -> Matérias & Pilares) */
   .badge-sidebar {
     width: 300px;
     flex-shrink: 0;
@@ -251,13 +327,12 @@
     overflow-y: auto;
     overflow-x: hidden;
     contain: layout style;
-    transition: width 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, margin 0.38s var(--ease-ios);
+    transition: width 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, margin 0.38s var(--ease-ios), background 0.3s ease;
   }
   .shell.left-collapsed .badge-sidebar {
     width: 0; padding-left: 0; padding-right: 0; opacity: 0; border-width: 0; margin-right: -12px; pointer-events: none;
   }
 
-  /* Zone 2: Center Stage */
   .center-stage {
     flex: 1;
     min-width: 0;
@@ -270,7 +345,7 @@
     overflow-y: auto;
     padding: 20px 26px 50px;
     contain: layout style;
-    transition: flex 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease;
+    transition: flex 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, background 0.3s ease;
   }
   .shell.right-expanded .center-stage {
     flex: 0.42;
@@ -281,7 +356,6 @@
     display: none;
   }
 
-  /* Zone 3: Right Monitor (Expandable Spaced Repetition Graph + Analytics) */
   .vital-monitor {
     width: 330px;
     flex-shrink: 0;
@@ -298,7 +372,7 @@
     flex-direction: column;
     gap: 14px;
     contain: layout style;
-    transition: width 0.38s var(--ease-ios), flex 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, margin 0.38s var(--ease-ios);
+    transition: width 0.38s var(--ease-ios), flex 0.38s var(--ease-ios), padding 0.38s var(--ease-ios), opacity 0.28s ease, margin 0.38s var(--ease-ios), background 0.3s ease;
   }
   .shell.right-collapsed .vital-monitor {
     width: 0; padding-left: 0; padding-right: 0; opacity: 0; border-width: 0; margin-left: -12px; pointer-events: none;
@@ -315,14 +389,13 @@
     padding: 24px 32px;
   }
 
-  /* Smooth Tab Entrance */
   .view-section { animation: tabFluidEnter 0.32s var(--ease-ios) both; }
   @keyframes tabFluidEnter {
     0% { opacity: 0; transform: translateY(8px); }
     100% { opacity: 1; transform: translateY(0); }
   }
 
-  /* Sidebar Header & ID Card */
+  /* Sidebar Header & Customizable ID Card */
   .hospital-logo { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; min-width: 265px; }
   .hospital-brand { display: flex; align-items: center; gap: 10px; }
   .logo-cross {
@@ -337,13 +410,13 @@
 
   .apple-sidebar-btn {
     width: 32px; height: 30px; border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--glass-border);
+    background: var(--glass-card-inner);
     color: var(--text-primary);
     display: inline-flex; align-items: center; justify-content: center;
     cursor: pointer; transition: transform 0.2s ease, background 0.2s ease;
   }
-  .apple-sidebar-btn:hover { background: rgba(255, 255, 255, 0.85); transform: scale(1.05); }
+  .apple-sidebar-btn:hover { background: var(--surface-hover); transform: scale(1.05); }
   .apple-sidebar-btn svg { width: 18px; height: 18px; display: block; }
 
   .id-card {
@@ -351,30 +424,45 @@
     border: 1px solid var(--glass-border);
     border-radius: 18px; padding: 12px;
     min-width: 265px;
+    position: relative;
+    overflow: hidden;
   }
-  .id-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .id-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: var(--badge-accent);
+  }
+  .id-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; margin-top: 2px; }
   .id-avatar {
-    width: 42px; height: 42px; border-radius: 13px;
-    background: linear-gradient(135deg, #007AFF, #5856D6);
-    display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff;
-    flex-shrink: 0; overflow: hidden;
+    width: 46px; height: 46px; border-radius: 14px;
+    background: var(--badge-accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 16px; color: #fff;
+    flex-shrink: 0; overflow: hidden; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border: 1.5px solid var(--glass-border);
+    transition: transform 0.2s ease;
   }
-  .id-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .id-avatar:hover { transform: scale(1.04); }
+  .id-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .id-name { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
   .id-inst { font-size: 10.5px; color: var(--text-secondary); margin-top: 1px; }
+  .id-motto { font-size: 10px; font-style: italic; color: var(--text-muted); margin-top: 2px; }
   .id-role {
     display: inline-block; font-size: 9.5px; font-weight: 700; padding: 2px 7px;
-    border-radius: 99px; background: var(--ios-green-soft); color: #15803D; margin-top: 3px;
+    border-radius: 99px; background: var(--ios-green-soft); color: var(--ios-green-text); margin-top: 4px;
   }
   .id-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-secondary); margin-bottom: 4px; }
-  .xp-bar { height: 5px; background: rgba(15, 23, 42, 0.09); border-radius: 99px; overflow: hidden; }
-  .xp-fill { height: 100%; background: linear-gradient(90deg, #007AFF, #34C759); width: 68%; border-radius: 99px; transition: width 0.4s var(--ease-ios); }
+  .xp-bar { height: 5px; background: var(--surface-subtle); border-radius: 99px; overflow: hidden; }
+  .xp-fill { height: 100%; background: var(--badge-accent); width: 68%; border-radius: 99px; transition: width 0.4s var(--ease-ios); }
   .id-actions { display: flex; gap: 6px; margin-top: 8px; }
   .btn-edit-badge {
-    background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 9px; padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer; flex: 1;
+    background: var(--glass-card-inner); border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    border-radius: 9px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer; flex: 1;
+    transition: background 0.18s ease;
   }
-  .btn-edit-badge:hover { background: #fff; }
+  .btn-edit-badge:hover { background: var(--surface-hover); }
 
   /* =========================================================
      HIERARCHICAL CURRICULUM TREE IN LEFT SIDEBAR
@@ -390,7 +478,7 @@
     display: flex; align-items: center; justify-content: space-between;
     cursor: pointer; transition: background 0.18s ease, color 0.18s ease;
   }
-  .nav-btn:hover { background: rgba(255, 255, 255, 0.55); color: var(--text-primary); }
+  .nav-btn:hover { background: var(--glass-card-inner); color: var(--text-primary); }
   .nav-btn.active {
     background: var(--ios-blue); color: #fff; font-weight: 600;
     box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25);
@@ -398,14 +486,13 @@
   .nav-left { display: flex; align-items: center; gap: 8px; }
   .nav-pill {
     font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
-    background: rgba(0, 122, 255, 0.14); color: var(--ios-blue);
+    background: var(--ios-blue-soft); color: var(--ios-blue);
   }
   .nav-btn.active .nav-pill { background: rgba(255,255,255,0.28); color: #fff; }
 
-  /* Cycle Segmented Control */
   .cycle-tabs {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-    background: rgba(15, 23, 42, 0.06); padding: 3px; border-radius: 12px; min-width: 265px;
+    background: var(--surface-subtle); padding: 3px; border-radius: 12px; min-width: 265px;
   }
   .cycle-tab-btn {
     border: none; background: transparent; padding: 6px 4px; border-radius: 9px;
@@ -413,14 +500,13 @@
     transition: all 0.2s ease; font-family: inherit;
   }
   .cycle-tab-btn.active {
-    background: #FFFFFF; color: var(--ios-blue); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    background: var(--glass-bg-strong); color: var(--ios-blue); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
   }
 
-  /* Systems Accordion & Subjects Tree */
   .systems-tree { display: flex; flex-direction: column; gap: 6px; min-width: 265px; }
   .system-block {
-    background: rgba(255, 255, 255, 0.44);
-    border: 1px solid rgba(255, 255, 255, 0.72);
+    background: var(--glass-card-inner);
+    border: 1px solid var(--glass-border);
     border-radius: 14px;
     overflow: hidden;
   }
@@ -430,22 +516,20 @@
     font-size: 12.5px; font-weight: 700; color: var(--text-primary);
     cursor: pointer; text-align: left; font-family: inherit;
   }
-  .system-header:hover { background: rgba(255, 255, 255, 0.45); }
+  .system-header:hover { background: var(--surface-subtle); }
   .system-chevron { font-size: 10px; color: var(--text-muted); transition: transform 0.25s var(--ease-ios); }
   .system-block.open .system-chevron { transform: rotate(90deg); }
-  .system-subjects {
-    display: none; flex-direction: column; gap: 3px; padding: 2px 8px 8px;
-  }
+  .system-subjects { display: none; flex-direction: column; gap: 3px; padding: 2px 8px 8px; }
   .system-block.open .system-subjects { display: flex; }
 
   .subject-leaf {
-    border: 1px solid transparent; background: rgba(255, 255, 255, 0.48);
+    border: 1px solid transparent; background: var(--glass-bg);
     border-radius: 10px; padding: 7px 9px; cursor: pointer; text-align: left;
     transition: all 0.18s ease; font-family: inherit;
   }
-  .subject-leaf:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(0, 122, 255, 0.25); }
+  .subject-leaf:hover { background: var(--surface-hover); border-color: var(--ios-blue-soft); }
   .subject-leaf.selected {
-    background: rgba(0, 122, 255, 0.14); border-color: var(--ios-blue);
+    background: var(--ios-blue-soft); border-color: var(--ios-blue);
   }
   .subj-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 650; color: var(--text-primary); }
   .subj-pillars { font-size: 10px; color: var(--text-secondary); margin-top: 2px; line-height: 1.3; }
@@ -457,14 +541,14 @@
   .topbar-strip {
     display: flex; justify-content: space-between; align-items: flex-start;
     margin-bottom: 18px; padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid var(--glass-border);
     gap: 12px; flex-wrap: wrap;
   }
   .topbar-left-cluster { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .panel-toggle-group {
     display: inline-flex; align-items: center;
-    background: rgba(255, 255, 255, 0.46);
-    border: 1px solid rgba(255, 255, 255, 0.78);
+    background: var(--glass-card-inner);
+    border: 1px solid var(--glass-border);
     border-radius: 13px; padding: 3px; gap: 3px;
   }
   .panel-toggle-btn {
@@ -474,12 +558,30 @@
     transition: all 0.2s ease; font-family: inherit;
   }
   .panel-toggle-btn svg { width: 17px; height: 17px; display: block; }
-  .panel-toggle-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--text-primary); }
+  .panel-toggle-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
   .panel-toggle-btn.active-state {
-    background: rgba(255, 255, 255, 0.88); border-color: #fff; color: var(--text-primary);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+    background: var(--glass-bg-strong); border-color: var(--glass-border); color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   }
   .panel-toggle-btn.focus-active { background: var(--ios-blue); color: #fff; }
+
+  .theme-switch-btn {
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg-strong);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    transition: transform 0.2s ease, background 0.2s ease;
+    font-family: inherit;
+  }
+  .theme-switch-btn:hover { transform: translateY(-1px); background: var(--surface-hover); }
 
   .sector-crumb { font-size: 10.5px; font-weight: 700; letter-spacing: 0.85px; color: var(--ios-blue); text-transform: uppercase; }
   .page-h1 { font-size: 23px; font-weight: 700; letter-spacing: -0.4px; margin-top: 2px; }
@@ -494,87 +596,81 @@
   }
   .btn:active { transform: scale(0.96); }
   .btn-primary { background: var(--ios-blue); color: #fff; box-shadow: 0 5px 15px rgba(0, 122, 255, 0.25); }
-  .btn-primary:hover { background: #0066D6; }
-  .btn-outline { background: rgba(255, 255, 255, 0.58); border-color: rgba(255, 255, 255, 0.82); color: var(--text-primary); }
-  .btn-outline:hover { background: rgba(255, 255, 255, 0.88); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-outline { background: var(--glass-card-inner); border-color: var(--glass-border); color: var(--text-primary); }
+  .btn-outline:hover { background: var(--surface-hover); }
   .btn-emerald { background: var(--ios-green); color: #fff; }
-  .btn-danger { background: var(--ios-red-soft); color: var(--ios-red); }
+  .btn-danger { background: var(--ios-red-soft); color: var(--ios-red-text); }
 
   .badge { font-size: 11px; font-weight: 650; padding: 3px 10px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; }
-  .badge-red { background: var(--ios-red-soft); color: var(--ios-red); }
-  .badge-amber { background: var(--ios-amber-soft); color: #B45309; }
-  .badge-green { background: var(--ios-green-soft); color: #15803D; }
+  .badge-red { background: var(--ios-red-soft); color: var(--ios-red-text); }
+  .badge-amber { background: var(--ios-amber-soft); color: var(--ios-amber-text); }
+  .badge-green { background: var(--ios-green-soft); color: var(--ios-green-text); }
   .badge-blue { background: var(--ios-blue-soft); color: var(--ios-blue); }
-  .badge-purple { background: rgba(88, 86, 214, 0.15); color: var(--ios-purple); }
+  .badge-purple { background: var(--ios-purple-soft); color: var(--ios-purple); }
 
   /* Cards & Grids */
   .alas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
   .ala-card {
     background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg); padding: 15px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04); cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04); cursor: pointer;
     transition: transform 0.2s ease, background 0.2s ease;
   }
-  .ala-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.78); }
+  .ala-card:hover { transform: translateY(-2px); background: var(--surface-hover); }
   .ala-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .ala-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-  .ala-card.red .ala-title { color: var(--ios-red); }
-  .ala-card.amber .ala-title { color: #D97706; }
-  .ala-card.green .ala-title { color: #15803D; }
+  .ala-card.red .ala-title { color: var(--ios-red-text); }
+  .ala-card.amber .ala-title { color: var(--ios-amber-text); }
+  .ala-card.green .ala-title { color: var(--ios-green-text); }
   .ala-count { font-size: 26px; font-weight: 800; }
   .ala-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
 
   .card {
     background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg); padding: 18px 20px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04); margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); margin-bottom: 16px;
   }
   .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
   .card-title { font-size: 15.5px; font-weight: 700; }
 
   .case-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 13px 15px; border: 1px solid rgba(255, 255, 255, 0.75);
+    padding: 13px 15px; border: 1px solid var(--glass-border);
     border-radius: 14px; margin-bottom: 9px; background: var(--glass-card-inner);
     gap: 12px; flex-wrap: wrap; transition: background 0.18s ease, transform 0.18s ease;
   }
-  .case-row:hover { background: rgba(255, 255, 255, 0.82); transform: translateY(-1px); }
+  .case-row:hover { background: var(--surface-hover); transform: translateY(-1px); }
   .case-info h4 { font-size: 14px; font-weight: 650; margin-bottom: 4px; }
   .case-meta { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--text-secondary); flex-wrap: wrap; }
 
-  /* Quiz Options & Confidence */
+  /* Quiz Options */
   .opt-item {
     display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px;
-    border: 1.5px solid rgba(255, 255, 255, 0.75); border-radius: 14px; margin-bottom: 9px;
-    cursor: pointer; background: rgba(255, 255, 255, 0.55); transition: all 0.16s ease;
+    border: 1.5px solid var(--glass-border); border-radius: 14px; margin-bottom: 9px;
+    cursor: pointer; background: var(--glass-card-inner); transition: all 0.16s ease;
   }
-  .opt-item:hover { background: rgba(255, 255, 255, 0.88); border-color: var(--ios-blue); }
+  .opt-item:hover { background: var(--surface-hover); border-color: var(--ios-blue); }
   .opt-item.selected { border-color: var(--ios-blue); background: var(--ios-blue-soft); }
   .opt-item.correct { border-color: var(--ios-green); background: var(--ios-green-soft); }
   .opt-item.wrong { border-color: var(--ios-red); background: var(--ios-red-soft); }
   .opt-letter {
-    width: 25px; height: 25px; border-radius: 8px; background: rgba(15, 23, 42, 0.08);
+    width: 25px; height: 25px; border-radius: 8px; background: var(--surface-subtle);
     display: grid; place-items: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
   }
   .opt-item.selected .opt-letter { background: var(--ios-blue); color: #fff; }
 
-  .conf-box { background: rgba(255, 255, 255, 0.52); border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 14px; padding: 12px; margin-top: 12px; }
-  .conf-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .conf-btn {
-    flex: 1; min-width: 105px; padding: 9px; border-radius: 11px;
-    border: 1.5px solid rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.65);
-    font-size: 12px; font-weight: 600; cursor: pointer;
+  .feedback-panel {
+    margin-top: 12px; padding: 14px; border-radius: 13px;
+    background: var(--glass-card-inner); border: 1px solid var(--glass-border);
   }
-  .conf-btn.active-cert { border-color: var(--ios-green); background: var(--ios-green-soft); color: #15803D; }
-  .conf-btn.active-duv { border-color: var(--ios-amber); background: var(--ios-amber-soft); color: #B45309; }
-  .conf-btn.active-chute { border-color: var(--ios-red); background: var(--ios-red-soft); color: var(--ios-red); }
 
   /* UTI Timer Banner */
   .uti-timer-bar {
     display: flex; justify-content: space-between; align-items: center;
     background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff;
     padding: 14px 18px; border-radius: 16px; margin-bottom: 16px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2); flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); flex-wrap: wrap; gap: 10px;
   }
   .timer-clock {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -593,7 +689,7 @@
   .vital-card {
     background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
     border-radius: 17px; padding: 14px; min-width: 290px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
   }
   .curve-svg-wrap { position: relative; width: 100%; margin: 8px 0; }
   .curve-svg { width: 100%; height: 120px; display: block; overflow: visible; transition: height 0.35s var(--ease-ios); }
@@ -604,7 +700,7 @@
   .graph-node:hover { r: 6.5; stroke-width: 3; }
 
   .node-inspector {
-    background: rgba(255, 255, 255, 0.72); border: 1px solid #fff;
+    background: var(--glass-card-inner); border: 1px solid var(--glass-border);
     border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 12px;
   }
   .expanded-analytics-grid {
@@ -613,123 +709,158 @@
   .shell.right-expanded .expanded-analytics-grid,
   .shell.right-full .expanded-analytics-grid { display: grid; }
   .mini-stat-box {
-    background: rgba(255, 255, 255, 0.68); border: 1px solid #fff;
+    background: var(--glass-card-inner); border: 1px solid var(--glass-border);
     border-radius: 13px; padding: 12px;
   }
 
-  .queue-item { padding: 8px 0; border-bottom: 1px solid rgba(15, 23, 42, 0.07); font-size: 12px; cursor: pointer; }
-  .queue-item:hover { background: rgba(255, 255, 255, 0.4); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+  .queue-item { padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; cursor: pointer; }
+  .queue-item:hover { background: var(--surface-subtle); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
   .queue-item:last-child { border-bottom: none; }
   .queue-top { display: flex; justify-content: space-between; font-weight: 650; margin-bottom: 2px; }
   .queue-sub { color: var(--text-secondary); font-size: 11px; display: flex; justify-content: space-between; }
 
-  /* Forms & Profile */
+  /* Forms & Profile Studio */
   .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .form-group { display: flex; flex-direction: column; gap: 5px; }
   .form-group.full { grid-column: 1 / -1; }
   .form-label { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
   .form-input, .form-select, .form-textarea {
-    width: 100%; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.85);
+    width: 100%; padding: 9px 12px; border: 1px solid var(--glass-border);
     border-radius: 11px; font-size: 13.5px; color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.68); font-family: inherit;
+    background: var(--surface-input); font-family: inherit;
+    transition: background 0.2s ease, border-color 0.2s ease;
   }
-  .form-input:focus, .form-select:focus { outline: none; border-color: var(--ios-blue); background: #fff; }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--ios-blue); background: var(--surface-input-focus); }
+
+  .profile-studio {
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+    padding: 16px; border-radius: 18px;
+    background: var(--glass-card-inner);
+    border: 1px solid var(--glass-border);
+    margin-bottom: 16px;
+  }
+  .avatar-preview-lg {
+    width: 82px; height: 82px; border-radius: 22px;
+    background: var(--badge-accent);
+    display: grid; place-items: center;
+    font-size: 28px; font-weight: 800; color: #fff;
+    overflow: hidden; flex-shrink: 0;
+    border: 2px solid var(--glass-border);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  }
+  .avatar-preview-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preset-avatars { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+  .preset-av-btn {
+    width: 36px; height: 36px; border-radius: 11px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg-strong);
+    font-size: 18px; cursor: pointer; display: grid; place-items: center;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .preset-av-btn:hover { transform: scale(1.1); border-color: var(--ios-blue); }
+  .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .swatch-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.2s ease;
+  }
+  .swatch-btn.active { border-color: var(--text-primary); transform: scale(1.14); }
 
   .toast {
     position: fixed; bottom: 22px; right: 22px;
-    background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(16px);
+    background: rgba(15, 23, 42, 0.90); backdrop-filter: blur(16px);
     color: #fff; padding: 11px 16px; border-radius: 13px;
-    font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.25);
     z-index: 999; display: flex; align-items: center; gap: 8px;
   }
 
   .hidden { display: none !important; }
+
+  /* ===== v4 / v5 / v6 / v7 styles ===== */
+  .qdots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+  .qdot{width:30px;height:30px;border-radius:9px;border:1px solid var(--glass-border);background:var(--glass-card-inner);font-size:11.5px;font-weight:700;cursor:pointer;color:var(--text-secondary)}
+  .qdot.ans{background:var(--ios-blue-soft);border-color:var(--ios-blue);color:var(--ios-blue)}
+  .qdot.flag{background:var(--ios-amber-soft);border-color:var(--ios-amber)}
+  .qdot.cur{outline:2px solid var(--ios-blue);outline-offset:1px}
+  .t4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .t4-box{background:var(--glass-card-inner);border:1px solid var(--glass-border);border-radius:14px;padding:10px 12px}
+  .t4-box b{display:block;font-size:20px;letter-spacing:-.5px}
+  .t4-box span{font-size:11px;color:var(--text-secondary);font-weight:600}
+  .rep4 details{margin-top:8px;font-size:12.5px}.rep4 summary{cursor:pointer;font-weight:650}
+  .rep4 table{width:100%;border-collapse:collapse;font-size:12.5px}.rep4 td{padding:5px 4px;border-bottom:1px solid var(--border-subtle)}
+
+  *{scrollbar-width:thin;scrollbar-color:rgba(56,152,255,.35) transparent}
+  *::-webkit-scrollbar{width:12px;height:12px}
+  *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent;margin:14px 0}
+  *::-webkit-scrollbar-thumb{background:rgba(56,152,255,.30);border-radius:99px;border:4px solid transparent;background-clip:padding-box}
+  *::-webkit-scrollbar-thumb:hover{background:rgba(56,152,255,.55);background-clip:padding-box;border:4px solid transparent}
+
+  .sf-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px}
+  .sf-tab{flex:0 0 auto;padding:8px 15px;border-radius:99px;border:1px solid var(--glass-border);background:var(--glass-bg);font:600 13px var(--font-apple);color:var(--text-secondary);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+  .sf-tab.on{background:var(--ios-blue);color:#fff;border-color:var(--ios-blue)}
+  .ref-g{margin-bottom:14px}.ref-g h4{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+  .ref-i{padding:9px 12px;border-radius:13px;background:var(--glass-card-inner);border:1px solid var(--glass-border);margin-bottom:6px;font-size:13px}
+  .ref-i small{display:block;color:var(--text-secondary);font-size:11.5px}
+  .chip5{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:650;background:var(--ios-red-soft);color:var(--ios-red-text);margin:2px 4px 0 0}
+  .rec5{padding:12px 14px;border-radius:15px;background:var(--glass-card-inner);border:1px solid var(--glass-border);margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  .f5{width:100%;min-height:96px;border-radius:13px;border:1px solid var(--glass-border);background:var(--surface-input);padding:10px 12px;font:13px var(--font-apple);color:var(--text-primary);resize:vertical}
+
+  #authOv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:var(--canvas-bg)}
+  .auth-card{width:min(400px,100%);padding:28px 26px;border-radius:28px;background:var(--modal-surface);border:1.5px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);font-family:var(--font-apple);text-align:center;color:var(--text-primary)}
+  .auth-card h2{font-size:24px;letter-spacing:-.5px;margin:4px 0}.auth-card p{font-size:13px;color:var(--text-secondary);margin-bottom:12px}
+  .auth-card input:not([type=checkbox]){width:100%;padding:12px 14px;margin-bottom:9px;border-radius:14px;border:1px solid var(--glass-border);background:var(--surface-input);color:var(--text-primary);font:16px var(--font-apple)}
+  .auth-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-subtle);margin-bottom:12px}
+  .auth-tabs button{flex:1;border:0;padding:8px;border-radius:11px;background:none;font:600 13px var(--font-apple);cursor:pointer;color:var(--text-secondary)}
+  .auth-tabs button.on{background:var(--glass-bg-strong);color:var(--ios-blue);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .auth-go{width:100%;padding:13px;border:0;border-radius:14px;background:var(--ios-blue);color:#fff;font:700 15px var(--font-apple);cursor:pointer;margin:6px 0 10px}
+  .auth-go:disabled{opacity:.6}.auth-keep{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text-secondary);margin:2px 0 6px}
+  #aErr{min-height:18px;font-size:12.5px;color:var(--ios-red-text);margin-bottom:4px}
+  .auth-card a,.auth-card summary{font-size:12.5px;color:var(--ios-blue);cursor:pointer}.auth-card details{margin:10px 0;text-align:left}
+  .auth-note{font-size:11px!important;color:var(--text-muted)!important;margin-top:10px}
+
+  #remBanner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;width:min(560px,calc(100% - 20px));display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:20px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);font-size:13px}
+  #revOv{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--overlay-backdrop);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%)}
+  .rev-card{width:min(560px,100%);max-height:92dvh;overflow:auto;padding:22px;border-radius:26px;background:var(--modal-surface);border:1.5px solid var(--glass-border);box-shadow:var(--glass-shadow)}
+  .rev-q{font-size:17px;font-weight:650;line-height:1.45;margin:14px 0 16px}.rev-a{padding:14px;border-radius:15px;background:var(--ios-green-soft);margin-bottom:12px;font-size:13.5px}
+  .rev-rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+  #mTabs,#mBack{display:none}
+  .apple-sidebar-btn.m-close{display:none}
 
   @media (max-width: 1100px) {
     .vital-monitor { display: none; }
     .shell.right-expanded .vital-monitor, .shell.right-full .vital-monitor { display: flex; }
   }
   @media (max-width: 820px) {
-    body { overflow: auto; height: auto; }
-    .shell { flex-direction: column; height: auto; }
-    .badge-sidebar { width: 100%; }
-    .alas-grid, .form-grid, .expanded-analytics-grid { grid-template-columns: 1fr; }
+    html,body{height:100dvh;overflow:hidden}
+    .shell{height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 8px calc(74px + env(safe-area-inset-bottom));flex-direction:column;gap:8px;transform:none!important;z-index:auto!important}
+    .center-stage{flex:1 1 auto;min-height:0;width:100%;padding:14px}
+    .badge-sidebar{position:fixed;top:calc(8px + env(safe-area-inset-top));bottom:calc(78px + env(safe-area-inset-bottom));left:8px;width:min(88vw,340px)!important;z-index:70;transform:translateX(-115%);transition:transform .38s var(--ease-ios);background:var(--modal-surface);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);opacity:1!important;padding:16px 14px!important;margin:0!important;border-width:1px!important;pointer-events:auto!important;contain:none}
+    body.m-left .badge-sidebar{transform:none}
+    #mBack{display:block;position:fixed;inset:0;z-index:55;background:rgba(15,23,42,.32);opacity:0;pointer-events:none;transition:opacity .3s}
+    body.m-left #mBack, body.m-right #mBack{opacity:1;pointer-events:auto}
+    .vital-monitor{display:flex!important;position:fixed;left:8px;right:8px;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));max-height:78dvh;width:auto!important;min-width:0!important;flex:none!important;opacity:1!important;margin:0!important;padding:16px!important;border-width:1px!important;z-index:70;pointer-events:auto!important;contain:none;background:var(--modal-surface);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);transform:translateY(125%);visibility:hidden;transition:transform .38s var(--ease-ios),visibility .38s}
+    body.m-right .vital-monitor{transform:none;visibility:visible}
+    .monitor-head{min-width:0}
+    .monitor-head .apple-sidebar-btn{display:none}
+    .monitor-head .apple-sidebar-btn.m-close{display:inline-flex}
+    .expanded-analytics-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+    .curve-svg{height:150px!important}
+    .shell.right-full .center-stage{display:block}
+    .panel-toggle-group,.page-desc,#activeSubjectChip{display:none!important}
+    .topbar-strip{margin-bottom:10px}.page-h1{font-size:20px}
+    #mTabs{display:flex;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;padding:6px;border-radius:24px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+    #mTabs button{flex:1;border:0;background:none;padding:7px 0;border-radius:18px;font:600 10.5px var(--font-apple);color:var(--text-secondary);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px}
+    #mTabs button span{font-size:19px}#mTabs button.on{background:var(--ios-blue-soft);color:var(--ios-blue)}
+    .btn,.opt-item,.sf-tab{min-height:44px}input,select,textarea{font-size:16px!important}
+    .alas-grid,.form-grid,.t4-grid{grid-template-columns:1fr}
   }
 </style>
-
-<style>
-/* ===== v4 ===== */
-.qdots{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
-.qdot{width:30px;height:30px;border-radius:9px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.75);font-size:11.5px;font-weight:700;cursor:pointer;color:var(--text-secondary)}
-.qdot.ans{background:var(--ios-blue-soft);border-color:var(--ios-blue);color:var(--ios-blue)}
-.qdot.flag{background:var(--ios-amber-soft);border-color:var(--ios-amber)}
-.qdot.cur{outline:2px solid var(--ios-blue);outline-offset:1px}
-.t4-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.t4-box{background:var(--glass-card-inner);border:1px solid var(--glass-border);border-radius:14px;padding:10px 12px}
-.t4-box b{display:block;font-size:20px;letter-spacing:-.5px}
-.t4-box span{font-size:11px;color:var(--text-secondary);font-weight:600}
-.rep4 details{margin-top:8px;font-size:12.5px}.rep4 summary{cursor:pointer;font-weight:650}
-.rep4 table{width:100%;border-collapse:collapse;font-size:12.5px}.rep4 td{padding:5px 4px;border-bottom:1px solid rgba(15,23,42,.08)}
-</style>
-<style>
-/* ===== v5 ===== */
-html{color-scheme:light}body{overscroll-behavior:none}
-*{scrollbar-width:thin;scrollbar-color:rgba(0,122,255,.30) transparent}
-*::-webkit-scrollbar{width:12px;height:12px}
-*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent;margin:14px 0}
-*::-webkit-scrollbar-thumb{background:rgba(0,122,255,.26);border-radius:99px;border:4px solid transparent;background-clip:padding-box}
-*::-webkit-scrollbar-thumb:hover{background:rgba(0,122,255,.5);background-clip:padding-box;border:4px solid transparent}
-.sf-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px}
-.sf-tab{flex:0 0 auto;padding:8px 15px;border-radius:99px;border:1px solid var(--glass-border);background:var(--glass-bg);font:600 13px var(--font-apple);color:var(--text-secondary);cursor:pointer;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
-.sf-tab.on{background:var(--ios-blue);color:#fff;border-color:var(--ios-blue)}
-.ref-g{margin-bottom:14px}.ref-g h4{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
-.ref-i{padding:9px 12px;border-radius:13px;background:var(--glass-card-inner);border:1px solid var(--glass-border);margin-bottom:6px;font-size:13px}
-.ref-i small{display:block;color:var(--text-secondary);font-size:11.5px}
-.chip5{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:650;background:var(--ios-red-soft);color:#B91C1C;margin:2px 4px 0 0}
-.rec5{padding:12px 14px;border-radius:15px;background:var(--glass-card-inner);border:1px solid var(--glass-border);margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-.f5{width:100%;min-height:96px;border-radius:13px;border:1px solid var(--glass-border);background:var(--glass-card-inner);padding:10px 12px;font:13px var(--font-apple);color:var(--text-primary);resize:vertical}
-#mTabs,#mBack{display:none}
-@media(max-width:820px){
- html,body{height:100dvh;overflow:hidden}
- .shell{height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 8px calc(74px + env(safe-area-inset-bottom));flex-direction:column;gap:8px}
- .center-stage{flex:1 1 auto;min-height:0;width:100%;padding:14px}
- .badge-sidebar{position:fixed;top:calc(8px + env(safe-area-inset-top));bottom:8px;left:8px;width:min(88vw,340px);z-index:70;transform:translateX(-115%);transition:transform .38s var(--ease-ios);background:rgba(255,255,255,.82);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%)}
- body.m-left .badge-sidebar{transform:none}
- #mBack{display:block;position:fixed;inset:0;z-index:65;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .3s}
- body.m-left #mBack{opacity:1;pointer-events:auto}
- .vital-monitor,.panel-toggle-group,.page-desc,#activeSubjectChip{display:none!important}
- .topbar-strip{margin-bottom:10px}.page-h1{font-size:20px}
- #mTabs{display:flex;position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;padding:6px;border-radius:24px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
- #mTabs button{flex:1;border:0;background:none;padding:7px 0;border-radius:18px;font:600 10.5px var(--font-apple);color:var(--text-secondary);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px}
- #mTabs button span{font-size:19px}#mTabs button.on{background:var(--ios-blue-soft);color:var(--ios-blue)}
- .btn,.opt-item,.sf-tab{min-height:44px}input,select,textarea{font-size:16px!important}
- .t4-grid{grid-template-columns:1fr 1fr}
-}
-</style>
-<style>
-/* ===== v6 ===== */
-#authOv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:linear-gradient(135deg,#E2ECFD,#D8E6FB)}
-.auth-card{width:min(400px,100%);padding:28px 26px;border-radius:28px;background:rgba(255,255,255,.72);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 24px 60px rgba(15,23,42,.14);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);font-family:var(--font-apple);text-align:center}
-.auth-card h2{font-size:24px;letter-spacing:-.5px;margin:4px 0}.auth-card p{font-size:13px;color:var(--text-secondary);margin-bottom:12px}
-.auth-card input:not([type=checkbox]){width:100%;padding:12px 14px;margin-bottom:9px;border-radius:14px;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.85);font:16px var(--font-apple)}
-.auth-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(15,23,42,.07);margin-bottom:12px}
-.auth-tabs button{flex:1;border:0;padding:8px;border-radius:11px;background:none;font:600 13px var(--font-apple);cursor:pointer;color:var(--text-secondary)}
-.auth-tabs button.on{background:#fff;color:var(--ios-blue);box-shadow:0 2px 8px rgba(15,23,42,.1)}
-.auth-go{width:100%;padding:13px;border:0;border-radius:14px;background:var(--ios-blue);color:#fff;font:700 15px var(--font-apple);cursor:pointer;margin:6px 0 10px}
-.auth-go:disabled{opacity:.6}.auth-keep{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--text-secondary);margin:2px 0 6px}
-#aErr{min-height:18px;font-size:12.5px;color:#B91C1C;margin-bottom:4px}
-.auth-card a,.auth-card summary{font-size:12.5px;color:var(--ios-blue);cursor:pointer}.auth-card details{margin:10px 0;text-align:left}
-.auth-note{font-size:11px!important;color:var(--text-muted)!important;margin-top:10px}
-#remBanner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;width:min(560px,calc(100% - 20px));display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:20px;background:var(--glass-bg-strong);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);font-size:13px}
-#revOv{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(226,236,253,.6);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%)}
-.rev-card{width:min(560px,100%);max-height:92dvh;overflow:auto;padding:22px;border-radius:26px;background:rgba(255,255,255,.78);border:1.5px solid #fff;box-shadow:0 24px 60px rgba(15,23,42,.14)}
-.rev-q{font-size:17px;font-weight:650;line-height:1.45;margin:14px 0 16px}.rev-a{padding:14px;border-radius:15px;background:var(--ios-green-soft);margin-bottom:12px;font-size:13.5px}
-.rev-rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-</style>
 <script>
-/* ===== v6: CONTA — isola dados por usuário antes de qualquer script do app ===== */
+/* ===== CONTA — isola dados por usuário e sincroniza tema ===== */
 (function(){
 const S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=localStorage,SS=sessionStorage;
+const savedTheme=g.call(L,"he_global_theme")||"light";
+document.documentElement.setAttribute("data-theme",savedTheme);
 let kp=null;try{kp=JSON.parse(g.call(L,"auth_keep")||"null")}catch(e){}
 if(!g.call(SS,"auth_uid")&&kp&&kp.id){s.call(SS,"auth_uid",kp.id);s.call(SS,"auth_email",kp.email||"");s.call(SS,"auth_name",kp.name||"");s.call(SS,"auth_mode",kp.mode||"local");if(kp.tok)s.call(SS,"auth_tok",kp.tok)}
 const uid=g.call(SS,"auth_uid")||"";window.__uid=uid;
@@ -737,7 +868,7 @@ const he=k=>typeof k==="string"&&k.slice(0,3)==="he_",K=k=>"u"+uid+":"+k;let T;
 const dirty=k=>{if(k==="he_v6_ts")return;s.call(L,K("he_v6_ts"),Date.now());clearTimeout(T);T=setTimeout(()=>window.__push&&window.__push(),3000)};
 S.getItem=function(k){return this!==L||!he(k)?g.call(this,k):(uid?g.call(this,K(k)):null)};
 S.setItem=function(k,v){if(this!==L||!he(k))return s.call(this,k,v);if(uid){s.call(this,K(k),v);dirty(k)}};
-S.removeItem=function(k){if(this!==L||!he(k))return r.call(this,k);if(uid){r.call(this,K(k));dirty(k)}};
+S.removeItem=function(k){if(this!==L||!he(k))return r.call(this);if(uid){r.call(this,K(k));dirty(k)}};
 const CFG=()=>{try{return JSON.parse(g.call(L,"auth_cfg")||"null")}catch(e){return null}};
 const tk=()=>g.call(SS,"auth_tok")||"";
 async function sb(p,o={},t){
@@ -828,24 +959,6 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 })();
 </script>
-<style>
-/* ===== v7: correção mobile (gavetas) ===== */
-.apple-sidebar-btn.m-close{display:none}
-@media(max-width:820px){
- .shell{transform:none!important;z-index:auto!important}
- #mBack{z-index:55}
- .badge-sidebar{z-index:70;bottom:calc(78px + env(safe-area-inset-bottom));width:min(88vw,340px)!important;opacity:1!important;padding:16px 14px!important;margin:0!important;border-width:1px!important;pointer-events:auto!important;contain:none}
- body.m-left .badge-sidebar{transform:none}
- .vital-monitor{display:flex!important;position:fixed;left:8px;right:8px;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));max-height:78dvh;width:auto!important;min-width:0!important;flex:none!important;opacity:1!important;margin:0!important;padding:16px!important;border-width:1px!important;z-index:70;pointer-events:auto!important;contain:none;background:rgba(255,255,255,.88);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);transform:translateY(125%);visibility:hidden;transition:transform .38s var(--ease-ios),visibility .38s}
- body.m-right .vital-monitor{transform:none;visibility:visible}
- .monitor-head{min-width:0}
- .monitor-head .apple-sidebar-btn{display:none}
- .monitor-head .apple-sidebar-btn.m-close{display:inline-flex}
- .expanded-analytics-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
- .curve-svg{height:150px!important}
- .shell.right-full .center-stage{display:block}
-}
-</style>
 </head>
 <body>
 
@@ -952,7 +1065,7 @@ document.addEventListener("DOMContentLoaded",()=>{
      3. PLATAFORMA PRINCIPAL (3 ZONAS FLUIDAS)
 ========================================================= -->
 <div class="shell" id="mainShell">
-  <!-- ZONA 1: MENU ESQUERDO (ALAS + CICLOS -> SISTEMAS -> MATÉRIAS & PILARES) -->
+  <!-- ZONA 1: MENU ESQUERDO -->
   <aside class="badge-sidebar" id="leftSidebar">
     <div class="hospital-logo">
       <div class="hospital-brand">
@@ -970,12 +1083,13 @@ document.addEventListener("DOMContentLoaded",()=>{
       </button>
     </div>
 
-    <div class="id-card">
+    <div class="id-card" id="sidebarIdCard">
       <div class="id-header">
-        <div class="id-avatar" id="sidebarAvatar">LM</div>
+        <div class="id-avatar" id="sidebarAvatar" title="Clique para editar foto e crachá" onclick="switchView('perfil')">LM</div>
         <div>
           <div class="id-name" id="sidebarName">Acad. Lucas Mendes</div>
           <div class="id-inst" id="sidebarInst">Faculdade de Medicina · 3º Período</div>
+          <div class="id-motto hidden" id="sidebarMotto"></div>
           <div class="id-role" id="rankBadge">FOCO: ENAMED / INEP</div>
         </div>
       </div>
@@ -985,8 +1099,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       </div>
       <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
       <div class="id-actions">
-        <button class="btn-edit-badge" onclick="switchView('perfil')">🪪 Editar Crachá</button>
-        
+        <button class="btn-edit-badge" onclick="switchView('perfil')">🪪 Personalizar Crachá</button>
       </div>
     </div>
 
@@ -1005,6 +1118,10 @@ document.addEventListener("DOMContentLoaded",()=>{
         <button class="nav-btn" data-view="uti" onclick="switchView('uti')">
           <span class="nav-left">🏥 UTI (ENAMED & Provas)</span>
           <span class="nav-pill">Timer</span>
+        </button>
+        <button class="nav-btn" data-view="erros" onclick="switchView('erros')">
+          <span class="nav-left">📓 Caderno de Erros</span>
+          <span class="nav-pill" id="pillErr">0</span>
         </button>
       </div>
     </div>
@@ -1056,14 +1173,20 @@ document.addEventListener("DOMContentLoaded",()=>{
       </div>
 
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="theme-switch-btn" id="themeToggleBtn" onclick="toggleAppTheme()" title="Alternar Tema Claro / Escuro Liquid Glass">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Escuro</span>
+        </button>
         <span class="badge badge-blue" id="activeSubjectChip">📌 Matéria Ativa: Anatomia Cardiovascular</span>
       </div>
     </div>
 
     <!-- =========================================================
-         ALA 1: PRONTO-SOCORRO (SALAS VERMELHA, AMARELA, VERDE + BASE CALMA)
+         ALA 1: PRONTO-SOCORRO
     ========================================================= -->
     <section id="view-ps" class="view-section">
+      <div class="card" id="todayCard"></div>
+
       <div class="alas-grid">
         <div class="ala-card red" onclick="filterPSRoom('red')">
           <div class="ala-head">
@@ -1091,10 +1214,8 @@ document.addEventListener("DOMContentLoaded",()=>{
         </div>
       </div>
 
-      <!-- Estação de Construção de Base da Matéria Selecionada -->
       <div class="card" id="psActiveStudyCard"></div>
 
-      <!-- Mapa das Salas do Pronto-Socorro -->
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">🏥 Matérias Distribuídas nas Salas do Pronto-Socorro</h3>
@@ -1110,7 +1231,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     </section>
 
     <!-- =========================================================
-         ALA 2: ENFERMARIA (LISTAS SORTIDAS DA MATÉRIA - FÁCIL/MÉDIA/DIFÍCIL, SEM INTERSECÇÃO)
+         ALA 2: ENFERMARIA
     ========================================================= -->
     <section id="view-enfermaria" class="view-section hidden">
       <div class="card">
@@ -1144,10 +1265,9 @@ document.addEventListener("DOMContentLoaded",()=>{
     </section>
 
     <!-- =========================================================
-         ALA 3: UTI (SIMULADOS & PROVAS ENAMED / RESIDÊNCIA COM TIMER)
+         ALA 3: UTI
     ========================================================= -->
     <section id="view-uti" class="view-section hidden">
-      <!-- Timer Ativo (Aparece quando uma prova inicia) -->
       <div id="utiActiveExamArea" class="hidden">
         <div class="uti-timer-bar">
           <div>
@@ -1165,7 +1285,6 @@ document.addEventListener("DOMContentLoaded",()=>{
         <div class="card" id="utiExamQuestionBox"></div>
       </div>
 
-      <!-- Banco de Provas ENAMED, Residências e Simulados Autorais -->
       <div id="utiExamCatalog">
         <div class="card">
           <div class="card-header">
@@ -1188,13 +1307,75 @@ document.addEventListener("DOMContentLoaded",()=>{
       </div>
     </section>
 
-    <!-- VIEW PERFIL -->
+    <!-- =========================================================
+         CADERNO DE ERROS
+    ========================================================= -->
+    <section id="view-erros" class="view-section hidden">
+      <div id="errosBox"></div>
+    </section>
+
+    <!-- =========================================================
+         PASTA DA MATÉRIA
+    ========================================================= -->
+    <section id="view-materia" class="view-section hidden">
+      <div class="card" id="sfTrail"></div>
+      <div class="sf-tabs" id="sfTabs"></div>
+      <div id="sfP_res"></div>
+      <div id="sfP_lib" class="hidden"></div>
+      <div id="sfP_aul" class="hidden"></div>
+      <div id="sfP_ex" class="hidden"><div id="sfExBar"></div></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW PERFIL PERSONALIZÁVEL (FOTO, AVATAR, COR DO CRACHÁ & TEMA)
+    ========================================================= -->
     <section id="view-perfil" class="view-section hidden">
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">🪪 Crachá Institucional & Foco de Residência</h3>
+          <h3 class="card-title">🪪 Crachá Institucional & Personalização do Aluno</h3>
           <button class="btn btn-outline" onclick="switchView('ps')">← Voltar às Alas</button>
         </div>
+
+        <div class="profile-studio">
+          <div class="avatar-preview-lg" id="profileAvatarPreview">LM</div>
+          <div style="flex:1; min-width:220px;">
+            <div style="font-size:13.5px; font-weight:700; margin-bottom:4px;">Foto de Perfil ou Avatar Médico</div>
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:9px;">Envie uma foto sua para o crachá digital ou escolha um ícone clínico rápido:</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <label class="btn btn-primary" style="cursor:pointer; padding:7px 13px; font-size:12px;">
+                📷 Escolher Foto
+                <input type="file" accept="image/*" hidden onchange="handleAvatarUpload(this)">
+              </label>
+              <button class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="clearCustomAvatar()">Usar Iniciais</button>
+            </div>
+            <div class="preset-avatars">
+              <button type="button" class="preset-av-btn" title="Estetoscópio" onclick="setPresetAvatar('🩺')">🩺</button>
+              <button type="button" class="preset-av-btn" title="Jaleco" onclick="setPresetAvatar('🥼')">🥼</button>
+              <button type="button" class="preset-av-btn" title="Médica" onclick="setPresetAvatar('👩‍⚕️')">👩‍⚕️</button>
+              <button type="button" class="preset-av-btn" title="Médico" onclick="setPresetAvatar('👨‍⚕️')">👨‍⚕️</button>
+              <button type="button" class="preset-av-btn" title="Coração" onclick="setPresetAvatar('🫀')">🫀</button>
+              <button type="button" class="preset-av-btn" title="Cérebro" onclick="setPresetAvatar('🧠')">🧠</button>
+            </div>
+          </div>
+
+          <div style="min-width:190px;">
+            <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Cor da Faixa do Crachá</div>
+            <div class="swatch-row" id="badgeSwatchRow">
+              <button type="button" class="swatch-btn active" data-grad="linear-gradient(135deg, #007AFF, #5856D6)" style="background:linear-gradient(135deg, #007AFF, #5856D6);" onclick="setBadgeColor(this)"></button>
+              <button type="button" class="swatch-btn" data-grad="linear-gradient(135deg, #10B981, #059669)" style="background:linear-gradient(135deg, #10B981, #059669);" onclick="setBadgeColor(this)"></button>
+              <button type="button" class="swatch-btn" data-grad="linear-gradient(135deg, #EC4899, #8B5CF6)" style="background:linear-gradient(135deg, #EC4899, #8B5CF6);" onclick="setBadgeColor(this)"></button>
+              <button type="button" class="swatch-btn" data-grad="linear-gradient(135deg, #F59E0B, #EF4444)" style="background:linear-gradient(135deg, #F59E0B, #EF4444);" onclick="setBadgeColor(this)"></button>
+              <button type="button" class="swatch-btn" data-grad="linear-gradient(135deg, #06B6D4, #3B82F6)" style="background:linear-gradient(135deg, #06B6D4, #3B82F6);" onclick="setBadgeColor(this)"></button>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin:12px 0 6px;">Aparência Liquid Glass</div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline" id="prefThemeLight" style="padding:6px 11px; font-size:12px;" onclick="setAppTheme('light')">☀️ Claro</button>
+              <button type="button" class="btn btn-outline" id="prefThemeDark" style="padding:6px 11px; font-size:12px;" onclick="setAppTheme('dark')">🌙 Escuro</button>
+            </div>
+          </div>
+        </div>
+
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label">Nome no Crachá</label>
@@ -1231,17 +1412,32 @@ document.addEventListener("DOMContentLoaded",()=>{
               <option value="SUS-SP">SUS-SP</option>
             </select>
           </div>
+          <div class="form-group full">
+            <label class="form-label">Lema de Estudos / Especialidade Alvo (aparece no crachá)</label>
+            <input type="text" class="form-input" id="inpMotto" maxlength="65" placeholder="Ex: Rumo à Cardiologia · Constância acima da velocidade">
+          </div>
         </div>
-        <div style="margin-top:16px; display:flex; justify-content:space-between;">
-          <button class="btn btn-danger" onclick="resetAllStorage()">Resetar Dados</button>
-          <button class="btn btn-primary" onclick="saveProfileData()">Salvar Alterações</button>
+
+        <div style="margin-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="resetAllStorage()">Resetar Dados</button>
+            <button class="btn btn-outline" onclick="reopenOnboarding()">🔄 Refazer Calibração 0–10</button>
+          </div>
+          <button class="btn btn-primary" onclick="saveProfileData()">Salvar Personalização</button>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+          <strong style="font-size:13px">💾 Backup dos seus dados</strong>
+          <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 10px">Seus dados ficam salvos neste navegador. Exporte regularmente para segurança.</p>
+          <button class="btn btn-outline" onclick="exportBackup4()">⬇️ Exportar</button>
+          <label class="btn btn-outline" style="cursor:pointer;margin-left:6px">⬆️ Importar<input type="file" accept="application/json" hidden onchange="importBackup4(this)"></label>
         </div>
       </div>
     </section>
   </main>
 
   <!-- =========================================================
-       ZONA 3: MONITOR DIREITO EXPANSÍVEL (GRÁFICO CLICÁVEL POR MATÉRIA)
+       ZONA 3: MONITOR DIREITO EXPANSÍVEL
   ========================================================= -->
   <aside class="vital-monitor" id="rightSidebar">
     <div class="monitor-head">
@@ -1250,13 +1446,11 @@ document.addEventListener("DOMContentLoaded",()=>{
         <span class="monitor-title">Curva Espaçada · Matéria</span>
       </div>
       <div style="display:flex; gap:5px;">
-        <!-- Botão de Expansão do Monitor Direito -->
         <button class="apple-sidebar-btn" id="btnExpandRight" title="Expandir Monitor para Análise Detalhada" onclick="cycleRightMonitorSize()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <!-- Botão de Retração -->
         <button class="apple-sidebar-btn" title="Retrair Monitor Direito" onclick="toggleRightSidebar()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="4" width="18" height="16" rx="4.5" />
@@ -1266,7 +1460,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       </div>
     </div>
 
-    <!-- Card Principal do Gráfico Interativo da Matéria Selecionada -->
     <div class="vital-card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
         <div>
@@ -1280,7 +1473,6 @@ document.addEventListener("DOMContentLoaded",()=>{
         </div>
       </div>
 
-      <!-- Gráfico SVG Clicável -->
       <div class="curve-svg-wrap">
         <svg class="curve-svg" id="interactiveCurveSvg" viewBox="0 0 360 140"></svg>
       </div>
@@ -1288,14 +1480,10 @@ document.addEventListener("DOMContentLoaded",()=>{
         👆 Clique nos pontos (D0, 24h, 7d, 15d, 30d) para inspecionar a retenção e registrar revisão
       </div>
 
-      <!-- Inspetor do Ponto Clicado -->
       <div class="node-inspector" id="graphNodeInspector"></div>
-
-      <!-- Painel Extra Quando o Monitor Direito Está Expandido -->
       <div class="expanded-analytics-grid" id="expandedAnalyticsGrid"></div>
     </div>
 
-    <!-- Fila de Revisões da Matéria / Ciclo -->
     <div class="vital-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span class="monitor-title">⏰ Agenda da Matéria & Sistema</span>
@@ -1309,6 +1497,42 @@ document.addEventListener("DOMContentLoaded",()=>{
 <div id="toastBox" class="toast hidden">✅ <span id="toastMsg">Atualizado!</span></div>
 
 <script>
+  /* =========================================================
+     THEME MANAGER (LIGHT / DARK LIQUID GLASS)
+  ========================================================= */
+  function setAppTheme(theme) {
+    const t = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem("he_global_theme", t);
+    const meta = document.getElementById("metaThemeColor");
+    if (meta) meta.setAttribute("content", t === "dark" ? "#070B14" : "#DCE8FC");
+
+    const icon = document.getElementById("themeIcon");
+    const label = document.getElementById("themeLabel");
+    if (icon && label) {
+      icon.textContent = t === "dark" ? "☀️" : "🌙";
+      label.textContent = t === "dark" ? "Claro" : "Escuro";
+    }
+    const bLight = document.getElementById("prefThemeLight");
+    const bDark = document.getElementById("prefThemeDark");
+    if (bLight && bDark) {
+      bLight.classList.toggle("btn-primary", t === "light");
+      bLight.classList.toggle("btn-outline", t !== "light");
+      bDark.classList.toggle("btn-primary", t === "dark");
+      bDark.classList.toggle("btn-outline", t !== "dark");
+    }
+    if (typeof renderRightSpacedGraph === "function") {
+      try { renderRightSpacedGraph(); } catch (e) {}
+    }
+  }
+
+  function toggleAppTheme() {
+    const cur = document.documentElement.getAttribute("data-theme") || "light";
+    const next = cur === "dark" ? "light" : "dark";
+    setAppTheme(next);
+    showToast(next === "dark" ? "🌙 Modo Escuro Liquid Glass ativado" : "☀️ Modo Claro Liquid Glass ativado");
+  }
+
   /* =========================================================
      BANCO CURRICULAR COMPLETO: CICLOS -> SISTEMAS -> MATÉRIAS & PILARES
   ========================================================= */
@@ -1655,7 +1879,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   };
 
   /* =========================================================
-     ENFERMARIA: QUESTÕES SORTIDAS POR MATÉRIA (SEM INTERSECÇÃO ENTRE MATÉRIAS)
+     ENFERMARIA: QUESTÕES SORTIDAS POR MATÉRIA
   ========================================================= */
   const enfermariaQuestionBank = {
     "Anatomia": [
@@ -1796,25 +2020,24 @@ document.addEventListener("DOMContentLoaded",()=>{
   let pillarScores = {};
   const _sp=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return(v&&typeof v==="object")||typeof v==="number"?v:d}catch(e){return d}};
   let userProfile = _sp("he_ios_profile_v3",null);
-  if(userProfile&&typeof userProfile==="object"){for(const f of["name","university","semester","examFocus"])userProfile[f]=String(userProfile[f]??"").replace(/[<>]/g,"");}else{userProfile=null}
+  if(userProfile&&typeof userProfile==="object"){
+    for(const f of["name","university","semester","examFocus","motto","presetIcon","badgeGrad"]){
+      if(userProfile[f]!==undefined) userProfile[f]=String(userProfile[f]??"").replace(/[<>]/g,"");
+    }
+  }else{userProfile=null}
   let subjectStats = _sp("he_ios_subject_stats",{});if(Array.isArray(subjectStats))subjectStats={};
   let studentXP = Number(localStorage.getItem("he_ios_xp_v3")) || 1420;if(!isFinite(studentXP))studentXP=1420;
 
   let activeCycle = "Básico";
   let activeSubjectId = "bas_cardio_anat";
-  let selectedGraphPointIdx = 2; // Default 7d node
+  let selectedGraphPointIdx = 2;
   let psRoomFilter = "all";
 
   let leftCollapsed = false;
-  let rightState = "normal"; // "collapsed" | "normal" | "expanded" | "full"
+  let rightState = "normal";
 
-  // PS Study state
   let psChosenOpt = null, psSubmitted = false;
-
-  // Enfermaria state
   let currentEnfList = [], enfIdx = 0, enfChosen = null, enfSubmitted = false;
-
-  // UTI Timer & Exam state
   let utiTimerInterval = null, utiSecondsLeft = 0, activeUtiExam = null, utiQIdx = 0, utiChosen = null, utiSubmitted = false, utiScore = 0;
 
   function detectCycle(semesterStr) {
@@ -1842,13 +2065,11 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   function ensureSubjectStat(sub) {
     if (!subjectStats[sub.id]) {
-      // Map onboarding pillar score if available
       let baseScore = 6;
       if (userProfile && userProfile.pillarScores) {
         const vals = Object.values(userProfile.pillarScores);
         if (vals.length) {
-          const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
-          baseScore = avg;
+          baseScore = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
         }
       }
       const retention = baseScore * 10;
@@ -1874,7 +2095,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   /* =========================================================
-     PANEL LAYOUT CONTROLS (LEFT COLLAPSE + RIGHT EXPAND/FULL)
+     PANEL LAYOUT CONTROLS
   ========================================================= */
   function updateShellLayout() {
     const shell = document.getElementById("mainShell");
@@ -1921,7 +2142,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   /* =========================================================
-     LEFT SIDEBAR TREE: CICLOS -> SISTEMAS -> MATÉRIAS & PILARES
+     LEFT SIDEBAR TREE
   ========================================================= */
   function selectCycle(cycleName) {
     activeCycle = cycleName;
@@ -1983,7 +2204,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   /* =========================================================
-     ALA 1: PRONTO-SOCORRO (SALAS VERMELHA, AMARELA E VERDE)
+     ALA 1: PRONTO-SOCORRO
   ========================================================= */
   function filterPSRoom(room) {
     psRoomFilter = room;
@@ -2006,7 +2227,6 @@ document.addEventListener("DOMContentLoaded",()=>{
     document.getElementById("psGreenCount").textContent = greenCount;
     document.getElementById("pillPS").textContent = redCount + amberCount;
 
-    // Active Subject Base Building Station
     const sub = getSubjectById(activeSubjectId);
     const st = ensureSubjectStat(sub);
     const roomBadge = st.score10 <= 5
@@ -2038,7 +2258,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         <button class="btn btn-outline" style="font-size:12px;" onclick="cycleRightMonitorSize()">📈 Ampliar Gráfico da Matéria</button>
       </div>
 
-      <div style="background:rgba(0,122,255,0.08); border:1px solid rgba(0,122,255,0.2); border-radius:13px; padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.5;">
+      <div style="background:var(--ios-blue-soft); border:1px solid var(--glass-border); border-radius:13px; padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.5;">
         <strong>📖 Resumo de Base (Estudo Calmo):</strong> ${sub.summary}
       </div>
 
@@ -2051,7 +2271,7 @@ document.addEventListener("DOMContentLoaded",()=>{
           <button class="btn btn-primary" onclick="submitPsQuestion()">Verificar Conceito →</button>
         </div>
       ` : `
-        <div style="margin-top:12px; padding:14px; border-radius:13px; background:rgba(255,255,255,0.78); border:1px solid #fff;">
+        <div class="feedback-panel">
           <div style="font-weight:700; font-size:13.5px; margin-bottom:4px;">
             ${psChosenOpt === q.correct ? '✅ Excelente! Base estabilizada (+35 XP e +10% retenção na matéria).' : '💊 Sem pressa! Revise a explicação abaixo para fortalecer a base:'}
           </div>
@@ -2064,7 +2284,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       `}
     `;
 
-    // Rooms List
     const filtered = allSubs.filter(s => {
       const stItem = ensureSubjectStat(s);
       if (psRoomFilter === "red") return stItem.score10 <= 5;
@@ -2130,12 +2349,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   /* =========================================================
-     ALA 2: ENFERMARIA (LISTAS SORTIDAS DA MATÉRIA - FÁCIL/MÉDIA/DIFÍCIL)
+     ALA 2: ENFERMARIA
   ========================================================= */
   function generateEnfermariaList() {
     const disc = document.getElementById("enfDisciplineSelect").value;
     const pool = enfermariaQuestionBank[disc] || enfermariaQuestionBank["Anatomia"];
-    // Shuffle intra-discipline questions across systems
     currentEnfList = (a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})([...pool]);
     enfIdx = 0;
     enfChosen = null;
@@ -2175,7 +2393,7 @@ document.addEventListener("DOMContentLoaded",()=>{
           <button class="btn btn-primary" onclick="submitEnfQuestion()">Responder Questão →</button>
         </div>
       ` : `
-        <div style="margin-top:14px; padding:14px; border-radius:14px; background:rgba(255,255,255,0.82); border:1px solid #fff;">
+        <div class="feedback-panel">
           <div style="font-weight:700; font-size:14px; margin-bottom:5px;">
             ${enfChosen === q.correct ? '✅ Acertou! (+40 XP)' : '❌ Resposta Incorreta'}
           </div>
@@ -2200,7 +2418,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   /* =========================================================
-     ALA 3: UTI (SIMULADOS ENAMED / RESIDÊNCIA / AUTORAIS + TIMER)
+     ALA 3: UTI
   ========================================================= */
   function renderUtiCatalog() {
     const filter = document.getElementById("utiFilterSelect").value;
@@ -2234,105 +2452,13 @@ document.addEventListener("DOMContentLoaded",()=>{
     return `${h}:${m}:${s}`;
   }
 
-  function startUtiExam(examId) {
-    activeUtiExam = utiExamsDatabase.find(e => e.id === examId);
-    if (!activeUtiExam) return;
-
-    utiSecondsLeft = activeUtiExam.durationMinutes * 60;
-    utiQIdx = 0; utiChosen = null; utiSubmitted = false; utiScore = 0;
-
-    document.getElementById("utiExamCatalog").classList.add("hidden");
-    document.getElementById("utiActiveExamArea").classList.remove("hidden");
-    document.getElementById("utiExamBadge").textContent = activeUtiExam.badge;
-    document.getElementById("utiExamTitle").textContent = activeUtiExam.title;
-
-    const clockEl = document.getElementById("utiClockDisplay");
-    clockEl.classList.remove("danger");
-    clockEl.textContent = formatSecondsToClock(utiSecondsLeft);
-
-    clearInterval(utiTimerInterval);
-    utiTimerInterval = setInterval(() => {
-      utiSecondsLeft--;
-      if (utiSecondsLeft <= 300) clockEl.classList.add("danger");
-      if (utiSecondsLeft <= 0) {
-        clearInterval(utiTimerInterval);
-        finishUtiExam();
-        return;
-      }
-      clockEl.textContent = formatSecondsToClock(utiSecondsLeft);
-    }, 1000);
-
-    renderUtiQuestion();
-  }
-
-  function renderUtiQuestion() {
-    const q = activeUtiExam.questions[utiQIdx];
-    const optsHtml = q.options.map((opt, idx) => {
-      let cls = "opt-item";
-      if (!utiSubmitted && utiChosen === idx) cls += " selected";
-      if (utiSubmitted) {
-        if (idx === q.correct) cls += " correct";
-        else if (utiChosen === idx && idx !== q.correct) cls += " wrong";
-      }
-      return `<div class="${cls}" onclick="chooseUtiOpt(${idx})"><div class="opt-letter">${String.fromCharCode(65 + idx)}</div><div style="font-size:13.5px;">${opt}</div></div>`;
-    }).join("");
-
-    document.getElementById("utiExamQuestionBox").innerHTML = `
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-        <span class="badge badge-purple">Interdisciplinar: ${q.area}</span>
-        <span style="font-size:12px; font-weight:600;">Questão ${utiQIdx + 1} de ${activeUtiExam.questions.length} (Amostra Cronometrada)</span>
-      </div>
-      <p style="font-size:15px; font-weight:650; margin-bottom:14px;">${q.stem}</p>
-      <div>${optsHtml}</div>
-      ${!utiSubmitted ? `
-        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-primary" onclick="submitUtiQuestion()">Confirmar Resposta →</button>
-        </div>
-      ` : `
-        <div style="margin-top:14px; padding:14px; border-radius:14px; background:rgba(255,255,255,0.85); border:1px solid #fff;">
-          <div style="font-weight:700; font-size:14px; margin-bottom:5px;">
-            ${utiChosen === q.correct ? '✅ Resposta Correta!' : '❌ Resposta Incorreta'}
-          </div>
-          <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">${q.exp}</p>
-          <button class="btn btn-primary" onclick="nextUtiQuestion()">
-            ${utiQIdx + 1 < activeUtiExam.questions.length ? 'Próxima Questão →' : 'Finalizar Simulado →'}
-          </button>
-        </div>
-      `}
-    `;
-  }
-
-  function chooseUtiOpt(idx) { if (!utiSubmitted) { utiChosen = idx; renderUtiQuestion(); } }
-  function submitUtiQuestion() {
-    if (utiChosen === null) { showToast("⚠️ Marque uma alternativa."); return; }
-    utiSubmitted = true;
-    if (utiChosen === activeUtiExam.questions[utiQIdx].correct) utiScore++;
-    renderUtiQuestion();
-  }
-  function nextUtiQuestion() {
-    if (utiQIdx + 1 < activeUtiExam.questions.length) {
-      utiQIdx++; utiChosen = null; utiSubmitted = false; renderUtiQuestion();
-    } else {
-      finishUtiExam();
-    }
-  }
-
-  function finishUtiExam() {
-    clearInterval(utiTimerInterval);
-    const total = activeUtiExam ? activeUtiExam.questions.length : 1;
-    const gained = utiScore * 60 + 25;
-    addXP(gained);
-    document.getElementById("utiActiveExamArea").classList.add("hidden");
-    document.getElementById("utiExamCatalog").classList.remove("hidden");
-    showToast(`🏁 Prova encerrada! Acertos: ${utiScore}/${total} (+${gained} XP)`);
-  }
-
   /* =========================================================
-     ZONA 3: INTERACTIVE CLICKABLE SPACED REPETITION GRAPH (PER SUBJECT)
+     ZONA 3: INTERACTIVE CLICKABLE SPACED REPETITION GRAPH
   ========================================================= */
   function renderRightSpacedGraph() {
     const sub = getSubjectById(activeSubjectId);
     const st = ensureSubjectStat(sub);
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
     document.getElementById("graphCycleTag").textContent = `CICLO ${sub.cycle.toUpperCase()} · ${sub.system.replace(/^[^\s]+\s/, "").toUpperCase()}`;
     document.getElementById("graphSubjectTitle").textContent = sub.name;
@@ -2350,17 +2476,22 @@ document.addEventListener("DOMContentLoaded",()=>{
 
     const polyPoints = coords.map(c => `${c.x},${c.y.toFixed(1)}`).join(" ");
     const areaPoints = `24,122 ${polyPoints} 336,122`;
+    const axisStroke = isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.12)";
+    const labelColor = isDark ? "#CBD5E1" : "#475569";
+    const valColor = isDark ? "#F8FAFC" : "#0B1220";
+    const metaTextColor = isDark ? "#4ADE80" : "#15803D";
+    const blueLine = isDark ? "#3898FF" : "#007AFF";
 
     const nodesHtml = coords.map((c, idx) => {
       const pt = st.curvePoints[idx];
       const isSelected = idx === selectedGraphPointIdx;
-      const fillCol = isSelected ? "#34C759" : "#007AFF";
+      const fillCol = isSelected ? "#34C759" : blueLine;
       const radius = isSelected ? 6.5 : 4.5;
       return `
         <g class="graph-node" onclick="selectGraphNode(${idx})">
-          <circle cx="${c.x}" cy="${c.y.toFixed(1)}" r="${radius}" fill="${fillCol}" stroke="#FFFFFF" stroke-width="2" />
-          <text x="${c.x}" y="135" font-size="9.5" font-weight="${isSelected ? '700' : '500'}" fill="${isSelected ? '#007AFF' : '#475569'}" text-anchor="middle">${pt.label}</text>
-          <text x="${c.x}" y="${(c.y - 9).toFixed(1)}" font-size="9" font-weight="700" fill="#0B1220" text-anchor="middle">${pt.val}%</text>
+          <circle cx="${c.x}" cy="${c.y.toFixed(1)}" r="${radius}" fill="${fillCol}" stroke="${isDark ? '#0F172A' : '#FFFFFF'}" stroke-width="2" />
+          <text x="${c.x}" y="135" font-size="9.5" font-weight="${isSelected ? '700' : '500'}" fill="${isSelected ? blueLine : labelColor}" text-anchor="middle">${pt.label}</text>
+          <text x="${c.x}" y="${(c.y - 9).toFixed(1)}" font-size="9" font-weight="700" fill="${valColor}" text-anchor="middle">${pt.val}%</text>
         </g>
       `;
     }).join("");
@@ -2368,22 +2499,19 @@ document.addEventListener("DOMContentLoaded",()=>{
     svg.innerHTML = `
       <defs>
         <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#007AFF" stop-opacity="0.28" />
-          <stop offset="100%" stop-color="#007AFF" stop-opacity="0.0" />
+          <stop offset="0%" stop-color="${blueLine}" stop-opacity="0.30" />
+          <stop offset="100%" stop-color="${blueLine}" stop-opacity="0.0" />
         </linearGradient>
       </defs>
-      <line x1="16" y1="122" x2="344" y2="122" stroke="rgba(15,23,42,0.12)" stroke-width="1" />
+      <line x1="16" y1="122" x2="344" y2="122" stroke="${axisStroke}" stroke-width="1" />
       <line x1="16" y1="38" x2="344" y2="38" stroke="rgba(52,199,89,0.45)" stroke-dasharray="3,3" stroke-width="1" />
-      <text x="344" y="34" font-size="8.5" fill="#15803D" text-anchor="end">Meta 85%</text>
-      <!-- Curva natural sem revisão -->
-      <path d="M 24 25 Q 115 95, 336 116" fill="none" stroke="rgba(255,59,48,0.45)" stroke-width="1.6" stroke-dasharray="4,3" />
-      <!-- Área e linha de retenção espaçada da matéria -->
+      <text x="344" y="34" font-size="8.5" fill="${metaTextColor}" text-anchor="end">Meta 85%</text>
+      <path d="M 24 25 Q 115 95, 336 116" fill="none" stroke="rgba(255,69,58,0.55)" stroke-width="1.6" stroke-dasharray="4,3" />
       <polygon points="${areaPoints}" fill="url(#areaGrad)" />
-      <polyline points="${polyPoints}" fill="none" stroke="#007AFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="${polyPoints}" fill="none" stroke="${blueLine}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
       ${nodesHtml}
     `;
 
-    // Inspector of clicked point
     const activePt = st.curvePoints[selectedGraphPointIdx];
     document.getElementById("graphNodeInspector").innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -2393,11 +2521,10 @@ document.addEventListener("DOMContentLoaded",()=>{
       <div style="color:var(--text-secondary); font-size:11.5px;">${activePt.note}</div>
     `;
 
-    // Expanded Analytics Cards (Visible when Right Monitor is Expanded)
     document.getElementById("expandedAnalyticsGrid").innerHTML = `
       <div class="mini-stat-box">
         <div style="font-size:10.5px; color:var(--text-secondary); font-weight:700;">SALA NO PRONTO-SOCORRO</div>
-        <div style="font-size:16px; font-weight:800; margin-top:4px; color:${st.score10 <= 5 ? 'var(--ios-red)' : st.score10 <= 8 ? '#D97706' : '#15803D'}">
+        <div style="font-size:16px; font-weight:800; margin-top:4px; color:${st.score10 <= 5 ? 'var(--ios-red-text)' : st.score10 <= 8 ? 'var(--ios-amber-text)' : 'var(--ios-green-text)'}">
           ${st.score10 <= 5 ? '🚨 Sala Vermelha' : st.score10 <= 8 ? '⚠️ Sala Amarela' : '✅ Sala Verde'}
         </div>
         <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">Nota de Domínio: ${st.score10}/10</div>
@@ -2414,11 +2541,10 @@ document.addEventListener("DOMContentLoaded",()=>{
       </div>
     `;
 
-    // Queue of subjects in current cycle
     const cycleSubjects = getAllSubjectsFlat().filter(s => s.cycle === sub.cycle);
     document.getElementById("rightQueueList").innerHTML = cycleSubjects.map(item => {
       const itemSt = ensureSubjectStat(item);
-      const col = itemSt.score10 <= 5 ? "var(--ios-red)" : (itemSt.score10 <= 8 ? "#D97706" : "#15803D");
+      const col = itemSt.score10 <= 5 ? "var(--ios-red-text)" : (itemSt.score10 <= 8 ? "var(--ios-amber-text)" : "var(--ios-green-text)");
       return `
         <div class="queue-item" onclick="selectSubject('${item.id}')">
           <div class="queue-top">
@@ -2507,7 +2633,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const subjectsInCycle = getAllSubjectsFlat().filter(s => s.cycle === cycle);
     document.getElementById("pillarsScaleContainer").innerHTML = subjectsInCycle.map(sub => {
       const val = pillarScores[sub.id] !== undefined ? pillarScores[sub.id] : null;
-      let tag = `<span class="pillar-status-tag" style="background:rgba(15,23,42,0.06); color:#64748B;">Nota 0–10</span>`;
+      let tag = `<span class="pillar-status-tag" style="background:var(--surface-subtle); color:var(--text-muted);">Nota 0–10</span>`;
       if (val !== null) {
         if (val <= 5) tag = `<span class="pillar-status-tag badge-red">🚨 Sala Vermelha (${val}/10)</span>`;
         else if (val <= 8) tag = `<span class="pillar-status-tag badge-amber">⚠️ Sala Amarela (${val}/10)</span>`;
@@ -2545,6 +2671,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const cycle = detectCycle(sem);
 
     userProfile = {
+      ...(userProfile || {}),
       name: document.getElementById("obName").value.replace(/[<>]/g,"").trim(),
       university: document.getElementById("obUniversity").value.replace(/[<>]/g,"").trim(),
       semester: sem,
@@ -2553,7 +2680,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       pillarScores: { ...pillarScores }
     };
 
-    // Apply calibrated scores to subjectStats
     getAllSubjectsFlat().forEach(sub => {
       const s = pillarScores[sub.id] !== undefined ? pillarScores[sub.id] : 6;
       const ret = s * 10;
@@ -2632,12 +2758,85 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   /* =========================================================
-     NAVIGATION & PROFILE SYNC
+     PROFILE PHOTO, AVATAR, BADGE COLOR & SYNC
   ========================================================= */
+  function renderAvatarElement(el, initials) {
+    if (!el) return;
+    if (userProfile && userProfile.avatarData) {
+      el.innerHTML = `<img src="${userProfile.avatarData}" alt="Foto do aluno">`;
+    } else if (userProfile && userProfile.presetIcon) {
+      el.textContent = userProfile.presetIcon;
+    } else {
+      el.textContent = initials;
+    }
+  }
+
+  function handleAvatarUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("⚠️ Selecione um arquivo de imagem válido.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxSide = 220;
+        let w = img.width, h = img.height;
+        if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+        else { w = Math.round((w * maxSide) / h); h = maxSide; }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.84);
+        if (!userProfile) userProfile = {};
+        userProfile.avatarData = compressedDataUrl;
+        userProfile.presetIcon = "";
+        localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
+        applyProfileToUI();
+        showToast("📸 Foto do crachá atualizada!");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setPresetAvatar(emoji) {
+    if (!userProfile) userProfile = {};
+    userProfile.presetIcon = emoji;
+    userProfile.avatarData = "";
+    localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
+    applyProfileToUI();
+    showToast(`✨ Avatar ${emoji} aplicado ao crachá`);
+  }
+
+  function clearCustomAvatar() {
+    if (!userProfile) userProfile = {};
+    userProfile.avatarData = "";
+    userProfile.presetIcon = "";
+    localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
+    applyProfileToUI();
+    showToast("Iniciais restauradas no crachá");
+  }
+
+  function setBadgeColor(btn) {
+    const grad = btn.getAttribute("data-grad");
+    if (!grad) return;
+    document.documentElement.style.setProperty("--badge-accent", grad);
+    document.querySelectorAll("#badgeSwatchRow .swatch-btn").forEach(b => b.classList.toggle("active", b === btn));
+    if (!userProfile) userProfile = {};
+    userProfile.badgeGrad = grad;
+    localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
+    showToast("🎨 Cor do crachá personalizada");
+  }
+
   function switchView(viewId) {
     document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
     const target = document.getElementById('view-' + viewId);
-    target.classList.remove('hidden');
+    if (target) target.classList.remove('hidden');
 
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
 
@@ -2645,11 +2844,13 @@ document.addEventListener("DOMContentLoaded",()=>{
       ps: ["PRONTO-SOCORRO · CONSTRUÇÃO DE BASE TEÓRICA", "Pronto-Socorro: Salas de Estabilização", "Construa sua base teórica com calma: questões específicas e diretas por matéria."],
       enfermaria: ["ENFERMARIA · LISTAS SORTIDAS POR MATÉRIA", "Enfermaria: Treino de Fixação", "Listas sortidas dentro da mesma matéria (Fácil, Média e Difícil) sem misturar disciplinas."],
       uti: ["UTI · ALTA PERFORMANCE E ESTRATÉGIA", "UTI: Provas Oficiais ENAMED, Residências & Simulados", "Treine tempo real com cronômetro oficial e simulados autorais adaptativos."],
-      perfil: ["CRACHÁ ACADÊMICO", "Meu Perfil & Foco de Prova", "Configure sua faculdade, período e banca foco de residência."]
+      perfil: ["CRACHÁ ACADÊMICO", "Meu Perfil & Personalização", "Edite sua foto, cor do crachá, tema claro/escuro e foco de residência."]
     };
-    document.getElementById('sectorCrumb').textContent = meta[viewId][0];
-    document.getElementById('pageTitle').textContent = meta[viewId][1];
-    document.getElementById('pageSubtitle').textContent = meta[viewId][2];
+    if (meta[viewId]) {
+      document.getElementById('sectorCrumb').textContent = meta[viewId][0];
+      document.getElementById('pageTitle').textContent = meta[viewId][1];
+      document.getElementById('pageSubtitle').textContent = meta[viewId][2];
+    }
 
     if (viewId === "ps") renderProntoSocorro();
     if (viewId === "enfermaria") renderEnfermariaQuestion();
@@ -2666,19 +2867,38 @@ document.addEventListener("DOMContentLoaded",()=>{
 
   function applyProfileToUI() {
     if (!userProfile) return;
-    const clean = userProfile.name.replace(/^(Acad\.|Dr\.|Dra\.)\s*/i, "").trim();
+    const clean = (userProfile.name || "Acadêmico").replace(/^(Acad\.|Dr\.|Dra\.)\s*/i, "").trim();
     const parts = clean.split(" ");
     const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : clean.slice(0, 2).toUpperCase();
 
-    document.getElementById("sidebarAvatar").textContent = initials;
+    renderAvatarElement(document.getElementById("sidebarAvatar"), initials);
+    renderAvatarElement(document.getElementById("profileAvatarPreview"), initials);
+
+    if (userProfile.badgeGrad) {
+      document.documentElement.style.setProperty("--badge-accent", userProfile.badgeGrad);
+      document.querySelectorAll("#badgeSwatchRow .swatch-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-grad") === userProfile.badgeGrad);
+      });
+    }
+
     document.getElementById("sidebarName").textContent = userProfile.name;
     document.getElementById("sidebarInst").textContent = `${userProfile.university} · ${userProfile.semester}`;
+
+    const mottoEl = document.getElementById("sidebarMotto");
+    if (userProfile.motto && userProfile.motto.trim()) {
+      mottoEl.textContent = `“${userProfile.motto.trim()}”`;
+      mottoEl.classList.remove("hidden");
+    } else {
+      mottoEl.classList.add("hidden");
+    }
+
     document.getElementById("rankBadge").textContent = `FOCO: ${userProfile.examFocus || "ENAMED"}`;
 
-    document.getElementById("inpName").value = userProfile.name;
-    document.getElementById("inpUniversity").value = userProfile.university;
-    document.getElementById("inpSemester").value = userProfile.semester;
+    document.getElementById("inpName").value = userProfile.name || "";
+    document.getElementById("inpUniversity").value = userProfile.university || "";
+    document.getElementById("inpSemester").value = userProfile.semester || "3º Período";
     document.getElementById("inpExamFocus").value = userProfile.examFocus || "ENAMED / INEP";
+    document.getElementById("inpMotto").value = userProfile.motto || "";
     addXP(0);
   }
 
@@ -2688,10 +2908,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     userProfile.semester = document.getElementById("inpSemester").value;
     userProfile.cycle = detectCycle(userProfile.semester);
     userProfile.examFocus = document.getElementById("inpExamFocus").value;
+    userProfile.motto = document.getElementById("inpMotto").value.replace(/[<>]/g,"").trim();
     localStorage.setItem("he_ios_profile_v3", JSON.stringify(userProfile));
     applyProfileToUI();
     renderUtiCatalog();
-    showToast("Perfil atualizado!");
+    showToast("✅ Crachá e perfil atualizados!");
   }
 
   function resetAllStorage() {
@@ -2718,6 +2939,8 @@ document.addEventListener("DOMContentLoaded",()=>{
     selectSubject(activeSubjectId);
     renderUtiCatalog();
   }
+
+  setAppTheme(localStorage.getItem("he_global_theme") || "light");
 
   if (!userProfile) {
     openOnboarding();
@@ -2760,7 +2983,6 @@ function logErr4(o){
   saveE4();
 }
 
-/* ---- Repetição espaçada real (datas de vencimento) ---- */
 const _ens4=ensureSubjectStat;
 ensureSubjectStat=function(sub){
   const st=_ens4(sub);
@@ -2792,7 +3014,6 @@ submitEnfQuestion=function(){
   if(!ok)logErr4({mine:enfChosen,src:"Enfermaria",area:H$("enfDisciplineSelect").value+" · "+q.system,stem:q.stem,opts:q.options,correct:q.correct,exp:q.explanation||q.exp||""});
 };
 
-/* ---- Plantão de hoje (PS) ---- */
 function setGoal4(v){M4.goal=Number(v)||20;saveM4();renderToday4()}
 function renderToday4(){
   const el=H$("todayCard");if(!el)return;
@@ -2806,12 +3027,11 @@ function renderToday4(){
     <select class="form-select" style="width:auto;display:inline-block;padding:2px 8px;font-size:12px;margin-left:6px" onchange="setGoal4(this.value)">${[10,20,40,60].map(n=>`<option ${n===M4.goal?"selected":""}>${n}</option>`).join("")}</select></div>
    <div class="xp-bar" style="margin-bottom:12px"><div class="xp-fill" style="width:${pct}%"></div></div>
    ${due.slice(0,3).map(s=>`<div class="case-row"><div class="case-info"><h4>${esc4(s.name)}</h4><div class="case-meta"><span>Retenção ${subjectStats[s.id].retention}% · nota ${subjectStats[s.id].score10}/10</span></div></div><button class="btn btn-outline" onclick="selectSubject('${s.id}')">Revisar →</button></div>`).join("")}
-   <div style="margin-top:10px"><button class="btn btn-primary" onclick="switchView('erros')">📓 Caderno de Erros (${ERR4.length})</button></div>`;
+   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="switchView('erros')">📓 Caderno de Erros (${ERR4.length})</button></div>`;
 }
 const _rps4=renderProntoSocorro;
 renderProntoSocorro=function(){_rps4();renderToday4()};
 
-/* ---- Retenção global real no crachá ---- */
 const _ax4=addXP;
 addXP=function(p){
   _ax4(p);
@@ -2819,7 +3039,6 @@ addXP=function(p){
   H$("xpText").textContent=`${avg}% · ${studentXP.toLocaleString("pt-BR")} XP`;H$("xpFill").style.width=avg+"%";
 };
 
-/* ---- Caderno de Erros ---- */
 let eId=null,eSel=null,eDone=false;
 function renderErros(){
   const box=H$("trainBox")||H$("errosBox");
@@ -2830,7 +3049,7 @@ function renderErros(){
    <p style="font-size:12px;color:var(--text-secondary)">Errada ${e.n}× · acertos seguidos: ${e.streak}/2</p></div></div>
    <p style="font-size:14.5px;font-weight:650;margin-bottom:12px">${esc4(e.stem)}</p>
    ${e.opts.map((o,i)=>`<div class="opt-item ${eDone?(i===e.correct?"correct":(i===eSel?"wrong":"")):(i===eSel?"selected":"")}" onclick="errPick(${i})"><div class="opt-letter">${"ABCDE"[i]}</div><div style="font-size:13.5px">${esc4(o)}</div></div>`).join("")}
-   ${eDone?`<div style="margin-top:12px;padding:14px;border-radius:13px;background:rgba(255,255,255,.8)"><b>${eSel===e.correct?"✅ Acertou":"❌ Errou"}</b><p style="font-size:13px;color:var(--text-secondary);margin:6px 0 10px">${esc4(e.exp)}</p><button class="btn btn-primary" onclick="errNext()">Próxima →</button></div>`:""}</div>`;
+   ${eDone?`<div class="feedback-panel"><b>${eSel===e.correct?"✅ Acertou":"❌ Errou"}</b><p style="font-size:13px;color:var(--text-secondary);margin:6px 0 10px">${esc4(e.exp)}</p><button class="btn btn-primary" onclick="errNext()">Próxima →</button></div>`:""}</div>`;
 }
 function errPick(i){
   if(!H$("view-erros")||H$("view-erros").classList.contains("hidden")||eDone)return;
@@ -2841,7 +3060,6 @@ function errPick(i){
 }
 function errNext(){eId=null;eSel=null;eDone=false;renderErros()}
 
-/* ---- Navegação: nova ala "Erros" ---- */
 const _sv4=switchView;
 switchView=function(v){
   if(v!=="erros")return _sv4(v);
@@ -2854,7 +3072,6 @@ switchView=function(v){
   eId=null;eSel=null;eDone=false;renderErros();
 };
 
-/* ---- UTI: modo prova real (sem gabarito até o fim, navegação, marcação, retomada) ---- */
 let utiAns=[],utiFlag=[],utiEnd=0,lastReport4="";
 const persist4=()=>Store4.set(KEYS4.exam,{id:activeUtiExam.id,ans:utiAns,flag:utiFlag,end:utiEnd,q:utiQIdx});
 function tick4(){
@@ -2919,7 +3136,6 @@ renderUtiCatalog=function(){
   H$("utiExamsList").insertAdjacentHTML("afterbegin",h);
 };
 
-/* ---- Backup / restauração ---- */
 const BK4=["he_ios_profile_v3","he_ios_subject_stats","he_ios_xp_v3",KEYS4.meta,KEYS4.errs];
 function exportBackup4(){
   const o={app:"hospital-escola",v:4,at:new Date().toISOString(),data:{}};
@@ -2936,7 +3152,6 @@ function importBackup4(inp){
   }catch(e){showToast("⚠️ Backup inválido ou corrompido")}};r.readAsText(f);
 }
 
-/* ---- Atalhos: A–D / 1–4 responde, Enter confirma/avança ---- */
 addEventListener("keydown",e=>{
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   const v=[...document.querySelectorAll(".view-section")].find(s=>!s.classList.contains("hidden"));if(!v)return;
@@ -2953,14 +3168,6 @@ addEventListener("keydown",e=>{
   }
 });
 
-/* ---- Montagem da UI nova ---- */
-H$("view-ps").insertAdjacentHTML("afterbegin",'<div class="card" id="todayCard"></div>');
-H$("view-perfil").insertAdjacentHTML("beforebegin",'<section id="view-erros" class="view-section hidden"><div id="errosBox"></div></section>');
-document.querySelector(".nav-list").insertAdjacentHTML("beforeend",'<button class="nav-btn" data-view="erros" onclick="switchView(\'erros\')"><span class="nav-left">📓 Caderno de Erros</span><span class="nav-pill" id="pillErr">0</span></button>');
-H$("view-perfil").querySelector(".card").insertAdjacentHTML("beforeend",`<div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(15,23,42,.1)"><strong style="font-size:13px">💾 Backup dos seus dados</strong>
- <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 10px">Seus dados ficam só neste navegador. Exporte regularmente — limpar o histórico apaga tudo.</p>
- <button class="btn btn-outline" onclick="exportBackup4()">⬇️ Exportar</button>
- <label class="btn btn-outline" style="cursor:pointer;margin-left:6px">⬆️ Importar<input type="file" accept="application/json" hidden onchange="importBackup4(this)"></label></div>`);
 const _saveE4=saveE4;saveE4=function(){const r=_saveE4();H$("pillErr").textContent=ERR4.length;return r};
 if(userProfile){addXP(0);renderProntoSocorro();renderUtiCatalog();H$("pillErr").textContent=ERR4.length}
 </script>
@@ -2973,7 +3180,6 @@ M4.ev=M4.ev||[];M4.aulas=M4.aulas||{};M4.notes=M4.notes||{};
 const n5=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const tok5=s=>new Set(n5(s).split(/[^a-z0-9]+/).filter(w=>w.length>3));
 
-/* ---- Calibração oficial = histórico + revisão espaçada ---- */
 function recalib5(st){
   const h=st.hist||[],n=h.length;if(st.base==null)st.base=st.score10;
   let w=0,a=0;h.slice(-15).forEach((x,i)=>{w+=i+1;a+=(i+1)*x.ok});
@@ -2995,7 +3201,6 @@ function trackEnf5(q,ok){
   if(sub){ensureSubjectStat(sub);track5(sub.id,ok)}
 }
 
-/* ---- Conceitos, tipo de erro e erros recorrentes ---- */
 const CON5=[
  ["Reabsorção tubular no néfron",/reabsor|tubulo proximal|alca de henle|nkcc2|aquaporina|gradiente osmotico|ducto coletor|aldosterona|\badh\b/],
  ["Filtração glomerular e barreira",/glomerul|podocito|fenda de filtra|mesang|macula densa|justaglomerular/],
@@ -3064,7 +3269,6 @@ renderErros=function(){
   _re5();
 };
 
-/* ---- Pasta da matéria (ambiente minimalista) ---- */
 const REF5={
  "Anatomia":[["Gray’s Anatomy for Students (Drake)","EN","Livro-texto"],["Moore — Anatomia Orientada para a Clínica","PT","Livro-texto"],["Netter — Atlas de Anatomia Humana","PT/EN","Atlas"],["Dângelo & Fattini — Anatomia Humana Sistêmica","PT","Livro-texto"]],
  "Fisiologia":[["Guyton & Hall — Tratado de Fisiologia Médica","PT/EN","Livro-texto"],["Costanzo — Fisiologia","PT/EN","Livro-texto"],["Boron & Boulpaep — Medical Physiology","EN","Referência mundial"],["Berne & Levy — Fisiologia","PT/EN","Referência"]],
@@ -3083,7 +3287,7 @@ function spark5(h){
   if(h.length<2)return'<div style="font-size:12px;color:var(--text-muted)">Responda mais questões para ver sua curva de acertos.</div>';
   const pts=h.map((_,i)=>{const w=h.slice(Math.max(0,i-4),i+1);return w.reduce((s,x)=>s+x.ok,0)/w.length});
   const P=pts.map((v,i)=>`${(i/(pts.length-1)*196+2).toFixed(1)},${(36-v*32).toFixed(1)}`).join(" ");
-  return`<svg viewBox="0 0 200 40" style="width:100%;height:56px"><polyline points="${P}" fill="none" stroke="#007AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return`<svg viewBox="0 0 200 40" style="width:100%;height:56px"><polyline points="${P}" fill="none" stroke="var(--ios-blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function renderMateria5(){
   const sub=getSubjectById(activeSubjectId),st=ensureSubjectStat(sub),h=st.hist||[];
@@ -3112,7 +3316,7 @@ function renderMateria5(){
    <p style="font-size:11.5px;color:var(--text-muted)">Sugestões de referência. Confirme a edição vigente com sua faculdade.</p></div>`;
   const A=M4.aulas[sub.id]||[];
   H$("sfP_aul").innerHTML=`<div class="card"><h3 class="card-title" style="margin-bottom:8px">Aulas teóricas</h3>
-   ${A.map((a,i)=>`<div class="ref-i" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><a href="${esc4(a.u)}" target="_blank" rel="noopener noreferrer"><b>${esc4(a.t)}</b></a><button class="btn btn-outline" style="padding:3px 9px" onclick="delAula5(${i})">✕</button></div>`).join("")||'<p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Nenhuma aula ainda. Cole abaixo o link da videoaula, slide ou PDF.</p>'}
+   ${A.map((a,i)=>`<div class="ref-i" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><a href="${esc4(a.u)}" target="_blank" rel="noopener noreferrer" style="color:var(--ios-blue);"><b>${esc4(a.t)}</b></a><button class="btn btn-outline" style="padding:3px 9px" onclick="delAula5(${i})">✕</button></div>`).join("")||'<p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">Nenhuma aula ainda. Cole abaixo o link da videoaula, slide ou PDF.</p>'}
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input class="form-input" id="aulT" placeholder="Título" style="flex:1 1 140px"><input class="form-input" id="aulU" placeholder="https://…" style="flex:2 1 200px"><button class="btn btn-primary" onclick="addAula5()">Adicionar</button></div></div>`;
   H$("sfExBar").innerHTML=`<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-emerald" onclick="goToEnfermariaForSubject('${esc4(sub.discipline).replace(/'/g,"&#39;")}')">🩺 Lista da Enfermaria (${esc4(sub.discipline)})</button><button class="btn btn-outline" onclick="switchView('erros')">📓 Caderno de erros (${nErr})</button></div>`;
 }
@@ -3124,7 +3328,6 @@ function addAula5(){
 }
 function delAula5(i){M4.aulas[activeSubjectId].splice(i,1);saveM4();renderMateria5()}
 
-H$("view-perfil").insertAdjacentHTML("beforebegin",'<section id="view-materia" class="view-section hidden"><div class="card" id="sfTrail"></div><div class="sf-tabs" id="sfTabs"></div><div id="sfP_res"></div><div id="sfP_lib" class="hidden"></div><div id="sfP_aul" class="hidden"></div><div id="sfP_ex" class="hidden"><div id="sfExBar"></div></div></section>');
 H$("sfP_ex").appendChild(H$("psActiveStudyCard"));
 
 const _ss5=selectSubject;
@@ -3140,15 +3343,12 @@ switchView=function(v){
   renderMateria5();mTabSync5(v);
 };
 
-/* ---- Mobile: barra inferior + gaveta de matérias ---- */
-document.body.insertAdjacentHTML("beforeend",'<div id="mBack" onclick="document.body.classList.remove(\'m-left\')"></div><nav id="mTabs">'+
+document.body.insertAdjacentHTML("beforeend",'<div id="mBack"></div><nav id="mTabs">'+
  [["ps","🏠","Início"],["enfermaria","🩺","Treino"],["uti","🏥","Prova"],["erros","📓","Erros"],["_m","📚","Matérias"],["_r","📈","Curva"]].map(([v,i,l])=>`<button data-m="${v}" onclick="${v==="_m"?"toggleDrawer('left')":v==="_r"?"toggleDrawer('right')":`switchView('${v}')`}"><span>${i}</span>${l}</button>`).join("")+"</nav>");
 function mTabSync5(v){document.body.classList.remove("m-left","m-right");document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===v||(v==="materia"&&b.dataset.m==="_m")))}
 
-/* ---- PWA ---- */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
-/* ---- Inicialização: recalibra tudo pelo histórico + atraso de revisão ---- */
 if(userProfile){
   getAllSubjectsFlat().forEach(x=>{const st=ensureSubjectStat(x);if(st.base==null)st.base=st.score10;recalib5(st)});
   saveSubjectStats();addXP(0);renderSystemsTree();renderProntoSocorro();renderRightSpacedGraph();mTabSync5("ps");
@@ -3161,7 +3361,6 @@ if(userProfile){
 M4.rem=Object.assign({on:false,time:"19:00",last:""},M4.rem||{});
 const saveRem5=()=>saveM4();
 
-/* ---- Revisão em flashcards (o que o alerta abre) ---- */
 let REV5={deck:[],i:0,flip:false};
 function openReview5(){
   let d=dueList4(),up=false;
@@ -3186,13 +3385,12 @@ function rate5(r){
   track5(c.id,r>0);addXP(r>0?10:3);bump4();REV5.i++;REV5.flip=false;drawRev5();
 }
 
-/* ---- Alertas: notificação do aparelho + banner + selo do ícone ---- */
 async function notify5(t,b){
   try{
     if("Notification" in window&&Notification.permission==="granted"){
       const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-      if(reg)return reg.showNotification(t,{body:b,icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"he-rev"});
-      new Notification(t,{body:b,icon:"icons/icon-192.png"});
+      if(reg)return reg.showNotification(t,{body:b,tag:"he-rev"});
+      new Notification(t,{body:b});
     }
   }catch(e){}
 }
@@ -3217,7 +3415,6 @@ addEventListener("keydown",e=>{
 },true);
 addEventListener("hashchange",()=>{if(location.hash==="#revisao"&&userProfile)openReview5()});
 
-/* ---- Agenda: .ics (Google, Apple, Outlook) ---- */
 const ld5=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
 const ie5=t=>String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
 const fold5=l=>{let o="";while(l.length>72){o+=l.slice(0,72)+"\r\n ";l=l.slice(72)}return o+l};
@@ -3249,38 +3446,80 @@ async function toggleRem5(on){
 }
 function setRemTime5(v){if(/^\d\d:\d\d$/.test(v)){M4.rem.time=v;M4.rem.last="";saveRem5()}}
 
-/* ---- Perfil: conta + lembretes ---- */
-const A5=window.__auth;
-H$("view-perfil").insertAdjacentHTML("beforeend",`
- <div class="card" style="margin-top:12px"><div class="card-header"><h3 class="card-title">🔔 Lembretes & Agenda</h3></div>
-  <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px">Você pode decidir não estudar hoje, mas a revisão espaçada vence mesmo assim. Receba o aviso para não romper o ciclo.</p>
-  <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:10px"><input type="checkbox" id="remOn" ${M4.rem.on?"checked":""} onchange="toggleRem5(this.checked)"> Avisar quando houver revisões vencidas</label>
-  <div class="form-group" style="max-width:200px;margin-bottom:12px"><label class="form-label">Horário do lembrete diário</label><input type="time" class="form-input" value="${M4.rem.time}" onchange="setRemTime5(this.value)"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="downloadIcs5()">📅 Baixar agenda (.ics)</button><button class="btn btn-outline" onclick="googleCal5()">Google Agenda</button><button class="btn btn-outline" onclick="chkRem5(true)">🔔 Testar alerta</button></div>
-  <p style="font-size:11.5px;color:var(--text-muted);margin-top:10px">O arquivo .ics funciona no Google Agenda, Apple Calendário e Outlook, e a própria agenda dispara o alerta, mesmo com o app fechado. As revisões já agendadas não se atualizam sozinhas: baixe de novo de vez em quando. As notificações do app só chegam com ele aberto ou instalado.</p></div>
- <div class="card" style="margin-top:12px"><div class="card-header"><h3 class="card-title">🔐 Conta</h3><button class="btn btn-outline" onclick="__auth.logout()">Sair</button></div>
-  <div style="font-size:13px;margin-bottom:10px"><b>${esc4(A5.email)}</b> · ${A5.mode==="cloud"?"☁️ sincronizada na nuvem":"💾 conta local neste aparelho"}</div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><input class="form-input" type="password" id="pwOld" placeholder="Senha atual" autocomplete="current-password"><input class="form-input" type="password" id="pwNew" placeholder="Nova senha (mín. 8)" autocomplete="new-password"><button class="btn btn-primary" onclick="changePw5()">Alterar senha</button></div>
-  ${A5.mode==="local"?`<button class="btn btn-danger" style="margin-top:12px" onclick="if(confirm('Excluir esta conta e TODOS os dados deste aparelho?'))__auth.del()">Excluir conta e dados</button>`:""}</div>`);
-async function changePw5(){try{await A5.changePw(H$("pwOld").value,H$("pwNew").value);H$("pwOld").value=H$("pwNew").value="";showToast("🔐 Senha alterada")}catch(e){showToast("⚠️ "+(e.message||"Falha"))}}
+const _rt5=renderToday4;
+renderToday4=function(){
+  _rt5();const b=H$("todayCard")&&H$("todayCard").querySelector("div:last-child");if(!b)return;
+  b.insertAdjacentHTML("afterbegin",`<button class="btn btn-emerald" onclick="openReview5()">🃏 Revisão rápida · Flashcards (${dueList4().length})</button>`);
+};
+H$("view-perfil").querySelector(".card").insertAdjacentHTML("beforeend",`
+ <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+  <strong style="font-size:13px">🔔 Lembretes & Agenda (não rompa o ciclo)</strong>
+  <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 10px">Receba alertas diários na barra de notificações e adicione suas revisões espaçadas ao calendário do celular ou computador.</p>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+   <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="remOn" ${M4.rem.on?"checked":""} onchange="toggleRem5(this.checked)"> Lembrete diário às</label>
+   <input type="time" class="form-input" style="width:auto" value="${esc4(M4.rem.time)}" onchange="setRemTime5(this.value)">
+   <button class="btn btn-outline" onclick="chkRem5(true)">Testar alerta</button></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+   <button class="btn btn-primary" onclick="downloadIcs5()">📅 Adicionar ao Calendário (.ics)</button>
+   <button class="btn btn-outline" onclick="googleCal5()">Google Agenda</button></div>
+  <p style="font-size:11px;color:var(--text-muted);margin-top:6px">O arquivo .ics funciona no Apple Calendário, Google Agenda e Outlook e já inclui alarmes nas datas de cada revisão.</p></div>
+ <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+  <strong style="font-size:13px">👤 Conta (${window.__auth?esc4(window.__auth.email):""} · ${window.__auth&&window.__auth.mode==="cloud"?"☁️ nuvem":"📱 local"})</strong>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
+   <input type="password" class="form-input" id="pwOld" placeholder="Senha atual" style="flex:1 1 130px" ${window.__auth&&window.__auth.mode==="cloud"?"hidden":""}>
+   <input type="password" class="form-input" id="pwNew" placeholder="Nova senha (mín. 8)" style="flex:1 1 150px">
+   <button class="btn btn-outline" onclick="chgPw5()">Alterar senha</button>
+   <button class="btn btn-outline" onclick="window.__auth&&window.__auth.logout()">Sair</button>
+   <button class="btn btn-danger" onclick="if(confirm('Excluir conta e todos os dados deste usuário?'))window.__auth&&window.__auth.del()">Excluir conta</button></div></div>`);
+async function chgPw5(){
+  try{await window.__auth.changePw(H$("pwOld").value,H$("pwNew").value);H$("pwOld").value=H$("pwNew").value="";showToast("🔑 Senha alterada")}
+  catch(e){showToast("⚠️ "+e.message)}
+}
 
-/* ---- Plantão: botão de revisão + prefill do nome ---- */
-const _rt6=renderToday4;
-renderToday4=function(){_rt6();const el=H$("todayCard"),n=dueList4().length;if(el)el.insertAdjacentHTML("beforeend",`<div style="margin-top:10px"><button class="btn btn-emerald" onclick="openReview5()">▶ ${n?"Iniciar revisão ("+n+")":"Antecipar revisão"}</button></div>`)};
-if(!userProfile&&H$("obName")&&!H$("obName").value)H$("obName").value=sessionStorage.getItem("auth_name")||"";
-if(userProfile){renderToday4();setTimeout(()=>{chkRem5();if(location.hash==="#revisao")openReview5()},900)}
+if(userProfile){renderToday4();chkRem5();if(location.hash==="#revisao")openReview5()}
+else{const nm=sessionStorage.getItem("auth_name");if(nm&&!H$("obName").value)H$("obName").value=nm}
 </script>
 <script>
-/* ===== v7: gavetas mobile ===== */
-function toggleDrawer(w){
-  const b=document.body,on=!b.classList.contains("m-"+w);
-  b.classList.remove("m-left","m-right");
-  if(on){b.classList.add("m-"+w);if(w==="right"){try{renderRightSpacedGraph()}catch(e){}}}
-  document.querySelectorAll("#mTabs button").forEach(x=>{if(x.dataset.m==="_m")x.classList.toggle("on",b.classList.contains("m-left"));if(x.dataset.m==="_r")x.classList.toggle("on",b.classList.contains("m-right"))});
+/* =========================================================
+   CAMADA v7 — navegação mobile: gavetas (Matérias / Curva)
+========================================================= */
+function toggleDrawer(side){
+  const cls = side === "left" ? "m-left" : "m-right";
+  const other = side === "left" ? "m-right" : "m-left";
+  document.body.classList.remove(other);
+  const open = document.body.classList.toggle(cls);
+  if(open && side === "right" && typeof renderRightSpacedGraph === "function"){
+    try{ renderRightSpacedGraph(); }catch(e){}
+  }
 }
-H$("mBack").onclick=()=>{document.body.classList.remove("m-left","m-right");document.querySelectorAll("#mTabs button").forEach(x=>{if(x.dataset.m==="_m"||x.dataset.m==="_r")x.classList.remove("on")})};
-H$("rightSidebar").querySelector(".monitor-head>div:last-child").insertAdjacentHTML("beforeend",'<button class="apple-sidebar-btn m-close" aria-label="Fechar" onclick="toggleDrawer(\'right\')">✕</button>');
-addEventListener("keydown",e=>{if(e.key==="Escape")H$("mBack").onclick()});
+function closeDrawers(){ document.body.classList.remove("m-left","m-right"); }
+
+(function(){
+  const back = document.getElementById("mBack");
+  if(back) back.addEventListener("click", closeDrawers);
+
+  const head = document.querySelector("#rightSidebar .monitor-head");
+  const slot = head && head.lastElementChild;
+  if(slot){
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "apple-sidebar-btn m-close";
+    btn.title = "Fechar Curva";
+    btn.setAttribute("aria-label","Fechar");
+    btn.textContent = "✕";
+    btn.onclick = closeDrawers;
+    slot.appendChild(btn);
+  }
+
+  const _tls = toggleLeftSidebar;
+  toggleLeftSidebar = function(){
+    if(window.innerWidth <= 820) return toggleDrawer("left");
+    return _tls();
+  };
+
+  addEventListener("resize", ()=>{ if(window.innerWidth > 820) closeDrawers(); });
+  addEventListener("keydown", e=>{ if(e.key === "Escape") closeDrawers(); });
+})();
 </script>
 </body>
 </html>
